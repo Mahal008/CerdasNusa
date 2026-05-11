@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CerdasNusa — AI-Powered Smart City & Education Ecosystem</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #f0f4ff;
+  --surface: #ffffff;
+  --primary: #0f52ba;
+  --primary-light: #1a6cf0;
+  --accent: #00d4ff;
+  --accent2: #00ff9f;
+  --text: #0d1f3c;
+  --text-muted: #5a7199;
+  --border: rgba(15,82,186,0.12);
+  --glass: rgba(255,255,255,0.7);
+  --glass-border: rgba(255,255,255,0.5);
+  --shadow: 0 8px 32px rgba(15,82,186,0.12);
+  --shadow-hover: 0 16px 48px rgba(15,82,186,0.22);
+  --sidebar-w: 260px;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;}
+
+/* AUTH PAGES */
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f1e3c 0%,#0f52ba 50%,#0a9fc7 100%);position:relative;overflow:hidden;}
+.auth-page::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.auth-orbs{position:absolute;inset:0;pointer-events:none;}
+.auth-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.3;animation:float 8s ease-in-out infinite;}
+.auth-orb:nth-child(1){width:400px;height:400px;background:#00d4ff;top:-100px;left:-100px;animation-delay:0s;}
+.auth-orb:nth-child(2){width:300px;height:300px;background:#1a6cf0;bottom:-50px;right:-50px;animation-delay:3s;}
+.auth-orb:nth-child(3){width:200px;height:200px;background:#00ff9f;top:50%;left:50%;animation-delay:6s;}
+@keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-30px) scale(1.05);}}
+.auth-card{background:rgba(255,255,255,0.1);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.2);border-radius:24px;padding:48px;width:100%;max-width:460px;position:relative;z-index:1;animation:slideUp 0.6s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-logo-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--primary-light));border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,212,255,0.4);}
+.auth-logo-icon svg{width:32px;height:32px;fill:white;}
+.auth-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#fff;margin-bottom:4px;}
+.auth-subtitle{color:rgba(255,255,255,0.6);font-size:14px;}
+.auth-form-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:6px;}
+.auth-form-sub{color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:28px;}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;color:rgba(255,255,255,0.8);font-size:13px;font-weight:500;margin-bottom:8px;}
+.form-input{width:100%;padding:14px 18px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:12px;color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;transition:all 0.3s;}
+.form-input::placeholder{color:rgba(255,255,255,0.4);}
+.form-input:focus{outline:none;border-color:var(--accent);background:rgba(255,255,255,0.15);box-shadow:0 0 0 3px rgba(0,212,255,0.15);}
+.btn-auth{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--primary-light));border:none;border-radius:12px;color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.3s;margin-top:8px;}
+.btn-auth:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,255,0.4);}
+.auth-switch{text-align:center;margin-top:20px;color:rgba(255,255,255,0.6);font-size:14px;}
+.auth-switch a{color:var(--accent);text-decoration:none;font-weight:600;cursor:pointer;}
+.auth-switch a:hover{text-decoration:underline;}
+.auth-error{background:rgba(255,80,80,0.2);border:1px solid rgba(255,80,80,0.4);border-radius:10px;padding:12px 16px;color:#ff9090;font-size:13px;margin-bottom:16px;display:none;}
+
+/* MAIN APP */
+.app{display:none;min-height:100vh;}
+.app.active{display:flex;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:linear-gradient(180deg,#0d1f3c 0%,#0f3476 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;transition:transform 0.3s;overflow-y:auto;}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.logo-wrap{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--accent),var(--primary-light));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-icon svg{width:22px;height:22px;fill:white;}
+.logo-text{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:1.5px;text-transform:uppercase;}
+.sidebar-nav{padding:16px 12px;flex:1;}
+.nav-section{margin-bottom:8px;}
+.nav-section-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:8px 12px;margin-bottom:4px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;cursor:pointer;transition:all 0.25s;color:rgba(255,255,255,0.65);font-size:14px;font-weight:500;margin-bottom:2px;position:relative;}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:#fff;}
+.nav-item.active{background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(26,108,240,0.2));color:#fff;border-left:3px solid var(--accent);}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;}
+.nav-item .badge{margin-left:auto;background:var(--accent);color:#0d1f3c;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sidebar-footer{padding:16px 12px;border-top:1px solid rgba(255,255,255,0.08);}
+.user-card{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(255,255,255,0.06);border-radius:12px;}
+.user-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:14px;flex-shrink:0;}
+.user-name{font-size:13px;font-weight:600;color:#fff;}
+.user-role{font-size:11px;color:rgba(255,255,255,0.4);}
+
+/* MAIN CONTENT */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{height:68px;background:rgba(255,255,255,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:90;}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.page-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.topbar-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;position:relative;}
+.topbar-btn:hover{background:var(--bg);border-color:var(--primary);}
+.topbar-btn svg{width:18px;height:18px;color:var(--text-muted);}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ff5252;border-radius:50%;border:2px solid white;}
+.lang-switcher{display:flex;background:var(--bg);border-radius:10px;border:1px solid var(--border);overflow:hidden;}
+.lang-btn{padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;background:transparent;color:var(--text-muted);}
+.lang-btn.active{background:var(--primary);color:#fff;}
+.status-pill{display:flex;align-items:center;gap:6px;background:rgba(0,255,159,0.1);border:1px solid rgba(0,255,159,0.3);border-radius:20px;padding:5px 12px;}
+.status-dot{width:7px;height:7px;background:var(--accent2);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.6;transform:scale(1.3);}}
+.status-text{font-size:11px;font-weight:600;color:var(--accent2);}
+
+/* CONTENT */
+.content{flex:1;padding:28px;overflow-y:auto;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn 0.4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* HERO */
+.hero-section{background:linear-gradient(135deg,#0d1f3c 0%,#0f52ba 60%,#0a9fc7 100%);border-radius:24px;padding:48px;margin-bottom:28px;position:relative;overflow:hidden;}
+.hero-section::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,255,0.15);border:1px solid rgba(0,212,255,0.3);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--accent);font-weight:600;margin-bottom:16px;}
+.hero-title{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;line-height:1.25;margin-bottom:14px;max-width:620px;}
+.hero-title span{color:var(--accent);}
+.hero-desc{color:rgba(255,255,255,0.7);font-size:15px;line-height:1.7;max-width:580px;margin-bottom:28px;}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap;}
+.hero-stat{text-align:left;}
+.hero-stat-num{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--accent);display:block;}
+.hero-stat-label{font-size:12px;color:rgba(255,255,255,0.5);}
+.hero-graphic{position:absolute;right:48px;top:50%;transform:translateY(-50%);opacity:0.15;}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--surface);border-radius:var(--radius);padding:22px;border:1px solid var(--border);box-shadow:var(--shadow);transition:all 0.3s;position:relative;overflow:hidden;}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad,linear-gradient(90deg,var(--accent),var(--primary)));}
+.stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;background:var(--icon-bg,rgba(15,82,186,0.1));}
+.stat-icon svg{width:22px;height:22px;}
+.stat-value{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.stat-label{font-size:13px;color:var(--text-muted);font-weight:500;}
+.stat-change{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;margin-top:8px;padding:3px 8px;border-radius:20px;}
+.stat-change.up{color:#00c06f;background:rgba(0,192,111,0.1);}
+.stat-change.down{color:#ff5252;background:rgba(255,82,82,0.1);}
+
+/* DASHBOARD GRID */
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:28px;}
+.dash-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:28px;}
+.card{background:var(--surface);border-radius:var(--radius);padding:24px;border:1px solid var(--border);box-shadow:var(--shadow);}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.card-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);}
+.card-badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:rgba(0,212,255,0.1);color:var(--primary);border:1px solid rgba(0,212,255,0.2);}
+.chart-container{position:relative;height:200px;}
+.chart-container-lg{position:relative;height:280px;}
+
+/* MAP */
+#city-map,#traffic-map,#disaster-map,#health-map,#waste-map,#transport-map{height:340px;border-radius:var(--radius-sm);z-index:1;}
+
+/* ALERTS */
+.alert-list{display:flex;flex-direction:column;gap:10px;}
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:12px;border:1px solid;animation:slideIn 0.4s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:translateX(0);}}
+.alert-item.info{background:rgba(15,82,186,0.06);border-color:rgba(15,82,186,0.15);}
+.alert-item.warn{background:rgba(255,165,0,0.06);border-color:rgba(255,165,0,0.2);}
+.alert-item.danger{background:rgba(255,82,82,0.06);border-color:rgba(255,82,82,0.15);}
+.alert-item.success{background:rgba(0,192,111,0.06);border-color:rgba(0,192,111,0.15);}
+.alert-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.alert-item.info .alert-dot{background:var(--primary);}
+.alert-item.warn .alert-dot{background:orange;}
+.alert-item.danger .alert-dot{background:#ff5252;animation:pulse 1.5s infinite;}
+.alert-item.success .alert-dot{background:#00c06f;}
+.alert-text{font-size:13px;color:var(--text);}
+.alert-time{font-size:11px;color:var(--text-muted);margin-top:3px;}
+
+/* SUBSECTION TABS */
+.section-tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.tab-btn{padding:9px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500;color:var(--text-muted);transition:all 0.25s;font-family:'DM Sans',sans-serif;}
+.tab-btn:hover{border-color:var(--primary);color:var(--primary);}
+.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 4px 12px rgba(15,82,186,0.3);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:fadeIn 0.3s ease;}
+
+/* PROGRESS BARS */
+.progress-wrap{margin-bottom:14px;}
+.progress-info{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;}
+.progress-bar{height:8px;background:var(--bg);border-radius:20px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:20px;transition:width 1.5s ease;background:linear-gradient(90deg,var(--primary),var(--accent));}
+
+/* AI CHAT */
+.chat-container{display:flex;flex-direction:column;height:480px;}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg);border-radius:12px;margin-bottom:16px;}
+.chat-msg{max-width:75%;padding:14px 18px;border-radius:16px;font-size:14px;line-height:1.6;animation:slideUp 0.3s ease;}
+.chat-msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-bottom-right-radius:4px;}
+.chat-msg.ai{align-self:flex-start;background:var(--surface);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.chat-msg.typing{padding:14px 18px;}
+.typing-dots{display:flex;gap:5px;align-items:center;}
+.typing-dot{width:8px;height:8px;background:var(--text-muted);border-radius:50%;animation:typingBounce 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-8px);}}
+.chat-input-wrap{display:flex;gap:10px;}
+.chat-input{flex:1;padding:13px 18px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;}
+.chat-input:focus{border-color:var(--primary);}
+.chat-send{width:46px;height:46px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border:none;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+.chat-send:hover{transform:scale(1.05);box-shadow:0 4px 12px rgba(15,82,186,0.4);}
+.chat-send svg{width:18px;height:18px;fill:white;}
+
+/* LIBRARY */
+.library-search{display:flex;gap:12px;margin-bottom:24px;}
+.lib-search-input{flex:1;padding:13px 18px;border-radius:12px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.lib-search-input:focus{border-color:var(--primary);}
+.lib-search-btn{padding:13px 24px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.lib-search-btn:hover{background:var(--primary-light);}
+.resource-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+.resource-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;text-decoration:none;color:var(--text);}
+.resource-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:var(--primary);}
+.resource-icon{font-size:36px;margin-bottom:10px;}
+.resource-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px;}
+.resource-desc{font-size:11px;color:var(--text-muted);}
+
+/* TRANSLATION */
+.trans-section{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.trans-textarea{width:100%;height:160px;padding:16px;border-radius:12px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;outline:none;transition:border-color 0.2s;}
+.trans-textarea:focus{border-color:var(--primary);}
+.trans-btn{margin:12px auto;display:block;padding:11px 28px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.trans-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,82,186,0.3);}
+
+/* CAREER */
+.opportunity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+.opp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:22px;transition:all 0.3s;}
+.opp-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);}
+.opp-tag{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-bottom:12px;display:inline-block;}
+.opp-tag.scholarship{background:rgba(0,212,255,0.1);color:var(--primary);}
+.opp-tag.internship{background:rgba(0,255,159,0.1);color:#00a870;}
+.opp-tag.career{background:rgba(255,165,0,0.1);color:orange;}
+.opp-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px;}
+.opp-desc{font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px;}
+.opp-link{font-size:13px;color:var(--primary);font-weight:600;text-decoration:none;display:flex;align-items:center;gap:4px;}
+.opp-link:hover{color:var(--primary-light);}
+
+/* AI INSIGHTS */
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:28px;}
+.insight-card{background:linear-gradient(135deg,#0d1f3c,#0f3476);border-radius:var(--radius);padding:22px;color:#fff;position:relative;overflow:hidden;}
+.insight-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.insight-icon{font-size:28px;margin-bottom:12px;}
+.insight-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent);}
+.insight-text{font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;}
+.insight-score{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#fff;margin-top:10px;}
+.insight-score span{font-size:13px;color:rgba(255,255,255,0.5);}
+
+/* ABOUT */
+.about-hero{background:linear-gradient(135deg,#0d1f3c,#0f52ba);border-radius:24px;padding:48px;margin-bottom:28px;color:#fff;text-align:center;}
+.about-hero h1{font-size:36px;margin-bottom:12px;}
+.about-hero p{color:rgba(255,255,255,0.7);font-size:16px;max-width:600px;margin:0 auto;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin-bottom:28px;}
+.team-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;text-align:center;box-shadow:var(--shadow);transition:all 0.3s;}
+.team-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);}
+.team-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:#fff;}
+.team-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px;}
+.team-role{font-size:13px;color:var(--text-muted);}
+.sdg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:20px;}
+.sdg-item{padding:16px;border-radius:12px;text-align:center;border:1px solid var(--border);transition:all 0.2s;cursor:default;}
+.sdg-item:hover{transform:scale(1.05);}
+.sdg-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px;}
+.sdg-label{font-size:12px;font-weight:600;}
+
+/* WEATHER WIDGET */
+.weather-widget{background:linear-gradient(135deg,#1a6cf0,#0a9fc7);border-radius:var(--radius);padding:24px;color:#fff;}
+.weather-temp{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;}
+.weather-city{font-size:14px;opacity:0.7;margin-bottom:4px;}
+.weather-cond{font-size:16px;font-weight:600;margin-bottom:20px;}
+.weather-details{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.weather-detail{background:rgba(255,255,255,0.15);border-radius:10px;padding:12px;}
+.weather-detail-label{font-size:11px;opacity:0.7;margin-bottom:3px;}
+.weather-detail-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+
+/* INDICATOR BADGES */
+.indicator{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;}
+.indicator.green{background:rgba(0,192,111,0.1);color:#00a870;border:1px solid rgba(0,192,111,0.2);}
+.indicator.yellow{background:rgba(255,193,7,0.1);color:#e6a700;border:1px solid rgba(255,193,7,0.2);}
+.indicator.red{background:rgba(255,82,82,0.1);color:#e53935;border:1px solid rgba(255,82,82,0.2);}
+.indicator-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+/* MOBILE */
+.hamburger{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px;}
+.ham-line{width:18px;height:2px;background:var(--text);border-radius:2px;transition:all 0.3s;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay.open{display:block;}
+  .main{margin-left:0;}
+  .hamburger{display:flex;}
+  .dash-grid{grid-template-columns:1fr;}
+  .dash-grid-3{grid-template-columns:1fr 1fr;}
+  .trans-section{grid-template-columns:1fr;}
+  .hero-graphic{display:none;}
+}
+@media(max-width:600px){
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .dash-grid-3{grid-template-columns:1fr;}
+  .content{padding:16px;}
+  .hero-section{padding:28px 20px;}
+  .hero-title{font-size:22px;}
+  .hero-stats{gap:18px;}
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:var(--primary);}
+
+/* NOTIFICATION PANEL */
+.notif-panel{position:absolute;top:58px;right:60px;width:320px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-hover);z-index:200;display:none;overflow:hidden;}
+.notif-panel.open{display:block;animation:slideUp 0.2s ease;}
+.notif-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.notif-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.notif-clear{font-size:12px;color:var(--primary);cursor:pointer;font-weight:600;}
+.notif-item{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;cursor:pointer;transition:background 0.2s;}
+.notif-item:hover{background:var(--bg);}
+.notif-icon-wrap{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;}
+.notif-msg{font-size:13px;color:var(--text);line-height:1.5;}
+.notif-t{font-size:11px;color:var(--text-muted);margin-top:3px;}
+</style>
+</head>
+<body>
+
+<!-- AUTH PAGES -->
+<div id="auth-pages">
+  <!-- LOGIN PAGE -->
+  <div class="auth-page" id="login-page">
+    <div class="auth-orbs"><div class="auth-orb"></div><div class="auth-orb"></div><div class="auth-orb"></div></div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <div class="auth-title">CerdasNusa</div>
+        <div class="auth-subtitle" data-i18n="auth.subtitle">Smart City & Education Ecosystem</div>
+      </div>
+      <div class="auth-form-title" data-i18n="login.title">Welcome Back</div>
+      <div class="auth-form-sub" data-i18n="login.sub">Sign in to your CerdasNusa account</div>
+      <div class="auth-error" id="login-error"></div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.email">Email Address</label>
+        <input class="form-input" type="email" id="login-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.password">Password</label>
+        <input class="form-input" type="password" id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="btn-auth" onclick="doLogin()" data-i18n="login.btn">Sign In</button>
+      <div class="auth-switch" data-i18n-html="login.switch">Don't have an account? <a onclick="showRegister()">Create Account</a></div>
+      <div style="margin-top:16px;padding:12px;background:rgba(0,212,255,0.1);border-radius:10px;text-align:center;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:4px;">Demo Account</div>
+        <div style="font-size:12px;color:var(--accent);">demo@cerdas.id / demo1234</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER PAGE -->
+  <div class="auth-page" id="register-page" style="display:none;">
+    <div class="auth-orbs"><div class="auth-orb"></div><div class="auth-orb"></div><div class="auth-orb"></div></div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <div class="auth-title">CerdasNusa</div>
+        <div class="auth-subtitle">Smart City & Education Ecosystem</div>
+      </div>
+      <div class="auth-form-title" data-i18n="reg.title">Create Account</div>
+      <div class="auth-form-sub" data-i18n="reg.sub">Join the CerdasNusa ecosystem</div>
+      <div class="auth-error" id="reg-error"></div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.name">Full Name</label>
+        <input class="form-input" type="text" id="reg-name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.email">Email Address</label>
+        <input class="form-input" type="email" id="reg-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.password">Password</label>
+        <input class="form-input" type="password" id="reg-pass" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.confirm">Confirm Password</label>
+        <input class="form-input" type="password" id="reg-pass2" placeholder="••••••••">
+      </div>
+      <button class="btn-auth" onclick="doRegister()" data-i18n="reg.btn">Create Account</button>
+      <div class="auth-switch" data-i18n-html="reg.switch">Already have an account? <a onclick="showLogin()">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="main-app">
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-wrap">
+        <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <div>
+          <div class="logo-text">CerdasNusa</div>
+          <div class="logo-sub">Smart Ecosystem</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label" data-i18n="nav.main">Main</div>
+        <div class="nav-item active" onclick="navigate('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span data-i18n="nav.home">Home</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label" data-i18n="nav.ecosystem">Ecosystem</div>
+        <div class="nav-item" onclick="navigate('smartcity')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span data-i18n="nav.smartcity">Smart City</span>
+        </div>
+        <div class="nav-item" onclick="navigate('smartedu')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span data-i18n="nav.smartedu">Smart Education</span>
+        </div>
+        <div class="nav-item" onclick="navigate('aiinsights')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          <span data-i18n="nav.ai">AI Insights</span>
+          <span class="badge">Live</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Info</div>
+        <div class="nav-item" onclick="navigate('about')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span data-i18n="nav.about">About</span>
+        </div>
+        <div class="nav-item" onclick="doLogout()" style="color:#ff7070;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span data-i18n="nav.logout">Logout</span>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">ML</div>
+        <div>
+          <div class="user-name" id="sidebar-username">Mahmud Lawan</div>
+          <div class="user-role" data-i18n="user.role">Admin</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()">
+          <div class="ham-line"></div><div class="ham-line"></div><div class="ham-line"></div>
+        </button>
+        <div class="page-title" id="page-title">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill"><div class="status-dot"></div><span class="status-text" data-i18n="status.live">System Live</span></div>
+        <div class="lang-switcher">
+          <button class="lang-btn active" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" onclick="setLang('id')">ID</button>
+        </div>
+        <div class="topbar-btn" onclick="toggleNotif()" style="position:relative;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATION PANEL -->
+    <div class="notif-panel" id="notif-panel">
+      <div class="notif-header">
+        <span class="notif-title">Notifications</span>
+        <span class="notif-clear" onclick="clearNotifs()">Clear all</span>
+      </div>
+      <div id="notif-list"></div>
+    </div>
+
+    <div class="content">
+
+      <!-- HOME PAGE -->
+      <div class="page active" id="page-home">
+        <div class="hero-section">
+          <div class="hero-badge">🚀 <span data-i18n="hero.badge">AI-Powered Ecosystem</span></div>
+          <h1 class="hero-title">Welcome to <span>CerdasNusa</span></h1>
+          <p class="hero-desc" data-i18n="hero.desc">An AI-Powered Smart City & Smart Education Ecosystem designed to build smarter communities, intelligent transportation, sustainable public services, and future-ready education connected from learning to career opportunities.</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><span class="hero-stat-num" data-counter="247">0</span><span class="hero-stat-label" data-i18n="hero.stat1">Active Services</span></div>
+            <div class="hero-stat"><span class="hero-stat-num" data-counter="1.2M">0</span><span class="hero-stat-label" data-i18n="hero.stat2">Citizens Served</span></div>
+            <div class="hero-stat"><span class="hero-stat-num" data-counter="98">0</span><span class="hero-stat-label" data-i18n="hero.stat3">% System Uptime</span></div>
+            <div class="hero-stat"><span class="hero-stat-num" data-counter="56">0</span><span class="hero-stat-label" data-i18n="hero.stat4">Smart Schools</span></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="--grad:linear-gradient(90deg,#00d4ff,#1a6cf0);--icon-bg:rgba(0,212,255,0.1);">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+            <div class="stat-value" data-counter="1247832">0</div>
+            <div class="stat-label" data-i18n="stat.population">City Population</div>
+            <div class="stat-change up">▲ 2.4%</div>
+          </div>
+          <div class="stat-card" style="--grad:linear-gradient(90deg,#00ff9f,#00c06f);--icon-bg:rgba(0,255,159,0.1);">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00c06f" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+            <div class="stat-value" data-counter="89">0</div>
+            <div class="stat-label" data-i18n="stat.aqi">Air Quality Index</div>
+            <div class="stat-change up"><span class="indicator green"><span class="indicator-dot"></span>Good</span></div>
+          </div>
+          <div class="stat-card" style="--grad:linear-gradient(90deg,#ffa500,#ff6b35);--icon-bg:rgba(255,165,0,0.1);">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ffa500" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+            <div class="stat-value" data-counter="342">0</div>
+            <div class="stat-label" data-i18n="stat.activeStudents">Active Students</div>
+            <div class="stat-change up">▲ 12%</div>
+          </div>
+          <div class="stat-card" style="--grad:linear-gradient(90deg,#ff5252,#e53935);--icon-bg:rgba(255,82,82,0.1);">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5252" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <div class="stat-value" data-counter="3">0</div>
+            <div class="stat-label" data-i18n="stat.emergency">Active Emergencies</div>
+            <div class="stat-change down"><span class="indicator yellow"><span class="indicator-dot"></span>Monitor</span></div>
+          </div>
+          <div class="stat-card" style="--grad:linear-gradient(90deg,#9c27b0,#673ab7);--icon-bg:rgba(156,39,176,0.1);">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#9c27b0" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="stat-value" data-counter="94">0</div>
+            <div class="stat-label" data-i18n="stat.transport">Transport On-Time %</div>
+            <div class="stat-change up">▲ 5%</div>
+          </div>
+          <div class="stat-card" style="--grad:linear-gradient(90deg,#00bcd4,#0097a7);--icon-bg:rgba(0,188,212,0.1);">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00bcd4" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div class="stat-value" data-counter="78">0</div>
+            <div class="stat-label" data-i18n="stat.sustainability">Sustainability Score</div>
+            <div class="stat-change up">▲ 3.2%</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-i18n="chart.cityActivity">City Activity Overview</span><span class="card-badge">Live</span></div>
+            <div class="chart-container-lg"><canvas id="cityActivityChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-i18n="alerts.title">Smart Alerts</span><span class="card-badge" id="alert-count">5 Active</span></div>
+            <div class="alert-list" id="home-alerts"></div>
+          </div>
+        </div>
+
+        <div class="dash-grid-3">
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-i18n="chart.traffic">Traffic Density</span></div>
+            <div class="chart-container"><canvas id="trafficHomeChart"></canvas></div>
+          </div>
+          <div class="weather-widget">
+            <div class="weather-city">Medan, Indonesia</div>
+            <div class="weather-temp">29°C</div>
+            <div class="weather-cond">☁️ Partly Cloudy</div>
+            <div class="weather-details">
+              <div class="weather-detail"><div class="weather-detail-label" data-i18n="weather.humidity">Humidity</div><div class="weather-detail-val">78%</div></div>
+              <div class="weather-detail"><div class="weather-detail-label" data-i18n="weather.wind">Wind</div><div class="weather-detail-val">12 km/h</div></div>
+              <div class="weather-detail"><div class="weather-detail-label" data-i18n="weather.rain">Rainfall</div><div class="weather-detail-val">4.2mm</div></div>
+              <div class="weather-detail"><div class="weather-detail-label" data-i18n="weather.uv">UV Index</div><div class="weather-detail-val">6 (High)</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-i18n="chart.edu">Education Stats</span></div>
+            <div class="chart-container"><canvas id="eduHomeChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">🗺️ <span data-i18n="map.city">City Overview Map</span></span><span class="card-badge">Interactive</span></div>
+          <div id="city-map" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- SMART CITY PAGE -->
+      <div class="page" id="page-smartcity">
+        <div class="section-tabs">
+          <button class="tab-btn active" onclick="switchCityTab('traffic')" data-i18n="city.traffic">Traffic Intelligence</button>
+          <button class="tab-btn" onclick="switchCityTab('disaster')" data-i18n="city.disaster">Disaster & Weather</button>
+          <button class="tab-btn" onclick="switchCityTab('health')" data-i18n="city.health">Smart Healthcare</button>
+          <button class="tab-btn" onclick="switchCityTab('waste')" data-i18n="city.waste">Waste Management</button>
+          <button class="tab-btn" onclick="switchCityTab('transport')" data-i18n="city.transport">Public Transport</button>
+        </div>
+
+        <!-- TRAFFIC -->
+        <div class="tab-panel active" id="city-traffic">
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ff5252,#ff1744);">
+              <div class="stat-value" style="color:#ff5252;">2,847</div>
+              <div class="stat-label" data-i18n="traffic.vehicles">Vehicles Online</div>
+              <div class="stat-change up">▲ 14%</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ffa500,#ff6b35);">
+              <div class="stat-value" style="color:#ffa500;">23 min</div>
+              <div class="stat-label" data-i18n="traffic.avgTime">Avg. Travel Time</div>
+              <div class="stat-change down">▼ 8 min saved</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00d4ff,#1a6cf0);">
+              <div class="stat-value" style="color:#00d4ff;">94%</div>
+              <div class="stat-label" data-i18n="traffic.signals">AI Signal Efficiency</div>
+              <div class="stat-change up">▲ 5%</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ff5252,#e53935);">
+              <div class="stat-value" style="color:#ff5252;">3</div>
+              <div class="stat-label" data-i18n="traffic.incidents">Active Incidents</div>
+              <div class="stat-change down"><span class="indicator red"><span class="indicator-dot"></span>Alert</span></div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header"><span class="card-title">🗺️ <span data-i18n="traffic.liveMap">Live Traffic Map</span></span><span class="card-badge">Real-time</span></div>
+              <div id="traffic-map" style="margin-top:12px;"></div>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="indicator green"><span class="indicator-dot"></span>Free Flow</span>
+                <span class="indicator yellow"><span class="indicator-dot"></span>Moderate</span>
+                <span class="indicator red"><span class="indicator-dot"></span>Congested</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="traffic.density">Traffic Density</span></div>
+                <div class="chart-container"><canvas id="trafficDensityChart"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="traffic.ai">AI Optimization</span></div>
+                <div class="progress-wrap">
+                  <div class="progress-info"><span>Jl. Sudirman</span><span class="indicator green"><span class="indicator-dot"></span>Optimized</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-info"><span>Jl. Gatot Subroto</span><span class="indicator yellow"><span class="indicator-dot"></span>Moderate</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:67%"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-info"><span>Jl. Iskandar Muda</span><span class="indicator red"><span class="indicator-dot"></span>Congested</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:34%"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-info"><span>Ring Road</span><span class="indicator green"><span class="indicator-dot"></span>Clear</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:88%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px;">
+            <div class="card-header"><span class="card-title" data-i18n="traffic.prediction">Congestion Prediction (24h)</span></div>
+            <div class="chart-container-lg"><canvas id="congestionChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- DISASTER -->
+        <div class="tab-panel" id="city-disaster">
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00bcd4,#0097a7);">
+              <div class="stat-value" style="color:#00bcd4;">4.2mm</div>
+              <div class="stat-label" data-i18n="disaster.rainfall">Rainfall Today</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ffa500,#ff6b35);">
+              <div class="stat-value" style="color:#ffa500;">Low</div>
+              <div class="stat-label" data-i18n="disaster.flood">Flood Risk</div>
+              <div class="stat-change up"><span class="indicator yellow"><span class="indicator-dot"></span>Monitor</span></div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00ff9f,#00c06f);">
+              <div class="stat-value" style="color:#00c06f;">89 AQI</div>
+              <div class="stat-label" data-i18n="disaster.air">Air Quality</div>
+              <div class="stat-change up"><span class="indicator green"><span class="indicator-dot"></span>Good</span></div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ff5252,#e53935);">
+              <div class="stat-value" style="color:#ff5252;">1</div>
+              <div class="stat-label" data-i18n="disaster.warnings">Active Warnings</div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header"><span class="card-title">🌧️ <span data-i18n="disaster.map">Environmental Map</span></span></div>
+              <div id="disaster-map" style="margin-top:12px;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="disaster.rainfallChart">7-Day Rainfall</span></div>
+                <div class="chart-container"><canvas id="rainfallChart"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="disaster.aiAlerts">AI Early Warnings</span></div>
+                <div class="alert-list">
+                  <div class="alert-item warn"><div class="alert-dot"></div><div><div class="alert-text">Heavy rain predicted in Medan Barat — 18:00 tonight</div><div class="alert-time">AI Forecast · 2 min ago</div></div></div>
+                  <div class="alert-item success"><div class="alert-dot"></div><div><div class="alert-text">Air quality improved in central districts</div><div class="alert-time">Environmental Sensor · 15 min ago</div></div></div>
+                  <div class="alert-item info"><div class="alert-dot"></div><div><div class="alert-text">Wind speed elevated 18 km/h — coastal areas</div><div class="alert-time">MeteoStation · 32 min ago</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px;">
+            <div class="card-header"><span class="card-title" data-i18n="disaster.airChart">Air Quality Trend</span></div>
+            <div class="chart-container-lg"><canvas id="airQualityChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- HEALTH -->
+        <div class="tab-panel" id="city-health">
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ff5252,#e53935);">
+              <div class="stat-value" style="color:#ff5252;">12</div>
+              <div class="stat-label" data-i18n="health.ambulances">Active Ambulances</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ffa500,#ff6b35);">
+              <div class="stat-value" style="color:#ffa500;">87%</div>
+              <div class="stat-label" data-i18n="health.occupancy">Hospital Occupancy</div>
+              <div class="stat-change down"><span class="indicator yellow"><span class="indicator-dot"></span>High</span></div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00d4ff,#1a6cf0);">
+              <div class="stat-value" style="color:#00d4ff;">8.4 min</div>
+              <div class="stat-label" data-i18n="health.response">Avg. Response Time</div>
+              <div class="stat-change up">▼ Best today</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00ff9f,#00c06f);">
+              <div class="stat-value" style="color:#00c06f;">5</div>
+              <div class="stat-label" data-i18n="health.hospitals">Hospitals Online</div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header"><span class="card-title">🏥 <span data-i18n="health.map">Health Facilities Map</span></span></div>
+              <div id="health-map" style="margin-top:12px;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="health.emergency">Emergency Responses</span></div>
+                <div class="chart-container"><canvas id="healthChart"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="health.occupancyChart">Hospital Occupancy</span></div>
+                <div class="progress-wrap"><div class="progress-info"><span>RSUP H. Adam Malik</span><span>92%</span></div><div class="progress-bar"><div class="progress-fill" style="width:92%;background:linear-gradient(90deg,#ff5252,#e53935)"></div></div></div>
+                <div class="progress-wrap"><div class="progress-info"><span>RS Pirngadi</span><span>78%</span></div><div class="progress-bar"><div class="progress-fill" style="width:78%;background:linear-gradient(90deg,#ffa500,#ff6b35)"></div></div></div>
+                <div class="progress-wrap"><div class="progress-info"><span>RS Permata Bunda</span><span>65%</span></div><div class="progress-bar"><div class="progress-fill" style="width:65%;"></div></div></div>
+                <div class="progress-wrap"><div class="progress-info"><span>RS Columbia Asia</span><span>54%</span></div><div class="progress-bar"><div class="progress-fill" style="width:54%;"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WASTE -->
+        <div class="tab-panel" id="city-waste">
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#795548,#6d4c41);">
+              <div class="stat-value" style="color:#795548;">142</div>
+              <div class="stat-label" data-i18n="waste.bins">Smart Bins Active</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00ff9f,#00c06f);">
+              <div class="stat-value" style="color:#00c06f;">68%</div>
+              <div class="stat-label" data-i18n="waste.recycling">Recycling Rate</div>
+              <div class="stat-change up">▲ 4%</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ffa500,#ff6b35);">
+              <div class="stat-value" style="color:#ffa500;">23</div>
+              <div class="stat-label" data-i18n="waste.trucks">Collection Trucks</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00d4ff,#1a6cf0);">
+              <div class="stat-value" style="color:#00d4ff;">94%</div>
+              <div class="stat-label" data-i18n="waste.coverage">Area Coverage</div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header"><span class="card-title">🗑️ <span data-i18n="waste.map">Collection Routes Map</span></span></div>
+              <div id="waste-map" style="margin-top:12px;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="waste.analytics">Waste Analytics</span></div>
+                <div class="chart-container"><canvas id="wasteChart"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="waste.fillLevel">Bin Fill Levels</span></div>
+                <div class="progress-wrap"><div class="progress-info"><span>Zone A — Pusat</span><span>85%</span></div><div class="progress-bar"><div class="progress-fill" style="width:85%;background:linear-gradient(90deg,#ff5252,#e53935)"></div></div></div>
+                <div class="progress-wrap"><div class="progress-info"><span>Zone B — Utara</span><span>62%</span></div><div class="progress-bar"><div class="progress-fill" style="width:62%;background:linear-gradient(90deg,#ffa500,#ff6b35)"></div></div></div>
+                <div class="progress-wrap"><div class="progress-info"><span>Zone C — Selatan</span><span>44%</span></div><div class="progress-bar"><div class="progress-fill" style="width:44%"></div></div></div>
+                <div class="progress-wrap"><div class="progress-info"><span>Zone D — Timur</span><span>31%</span></div><div class="progress-bar"><div class="progress-fill" style="width:31%"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSPORT -->
+        <div class="tab-panel" id="city-transport">
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#3f51b5,#283593);">
+              <div class="stat-value" style="color:#3f51b5;">87</div>
+              <div class="stat-label" data-i18n="transport.buses">Buses Online</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00d4ff,#1a6cf0);">
+              <div class="stat-value" style="color:#00d4ff;">12,847</div>
+              <div class="stat-label" data-i18n="transport.passengers">Passengers Today</div>
+              <div class="stat-change up">▲ 8%</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00ff9f,#00c06f);">
+              <div class="stat-value" style="color:#00c06f;">94%</div>
+              <div class="stat-label" data-i18n="transport.ontime">On-Time Rate</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ffa500,#ff6b35);">
+              <div class="stat-value" style="color:#ffa500;">6.2 min</div>
+              <div class="stat-label" data-i18n="transport.wait">Avg. Wait Time</div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header"><span class="card-title">🚌 <span data-i18n="transport.map">Live Transport Map</span></span></div>
+              <div id="transport-map" style="margin-top:12px;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="transport.passengerChart">Passenger Flow</span></div>
+                <div class="chart-container"><canvas id="transportChart"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="transport.routes">Route Status</span></div>
+                <div class="alert-list">
+                  <div class="alert-item success"><div class="alert-dot"></div><div><div class="alert-text">Route 12 — Medan Mall ↔ Amplas — On Schedule</div><div class="alert-time">ETA: 3 min</div></div></div>
+                  <div class="alert-item warn"><div class="alert-dot"></div><div><div class="alert-text">Route 7 — Delayed 8 min — Traffic near Jl. Gatot</div><div class="alert-time">Updated 2 min ago</div></div></div>
+                  <div class="alert-item success"><div class="alert-dot"></div><div><div class="alert-text">Route 23 — Petisah ↔ Pulo Brayan — On Time</div><div class="alert-time">ETA: 6 min</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMART EDUCATION PAGE -->
+      <div class="page" id="page-smartedu">
+        <div class="section-tabs">
+          <button class="tab-btn active" onclick="switchEduTab('academic')" data-i18n="edu.academic">Academic Analytics</button>
+          <button class="tab-btn" onclick="switchEduTab('tutor')" data-i18n="edu.tutor">AI Tutor</button>
+          <button class="tab-btn" onclick="switchEduTab('library')" data-i18n="edu.library">Digital Library</button>
+          <button class="tab-btn" onclick="switchEduTab('translate')" data-i18n="edu.translate">Translation</button>
+          <button class="tab-btn" onclick="switchEduTab('career')" data-i18n="edu.career">Career & Skills</button>
+        </div>
+
+        <!-- ACADEMIC -->
+        <div class="tab-panel active" id="edu-academic">
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00d4ff,#1a6cf0);">
+              <div class="stat-value" style="color:#1a6cf0;">3.72</div>
+              <div class="stat-label" data-i18n="academic.avgGpa">Avg. GPA (Sem 5)</div>
+              <div class="stat-change up">▲ +0.14</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00ff9f,#00c06f);">
+              <div class="stat-value" style="color:#00c06f;">91%</div>
+              <div class="stat-label" data-i18n="academic.attendance">Attendance Rate</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ffa500,#ff6b35);">
+              <div class="stat-value" style="color:#ffa500;">342</div>
+              <div class="stat-label" data-i18n="academic.students">Active Students</div>
+            </div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ff5252,#e53935);">
+              <div class="stat-value" style="color:#ff5252;">18</div>
+              <div class="stat-label" data-i18n="academic.atRisk">At-Risk Students</div>
+              <div class="stat-change down"><span class="indicator red"><span class="indicator-dot"></span>Alert</span></div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header"><span class="card-title" data-i18n="academic.gpaChart">GPA Distribution</span></div>
+              <div class="chart-container-lg"><canvas id="gpaChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title" data-i18n="academic.aiRec">AI Recommendations</span></div>
+              <div class="alert-list">
+                <div class="alert-item info"><div class="alert-dot"></div><div><div class="alert-text">18 students show early dropout risk — intervention recommended</div><div class="alert-time">AI Engine · 5 min ago</div></div></div>
+                <div class="alert-item success"><div class="alert-dot"></div><div><div class="alert-text">Top performers in Data Science: recommend advanced courses</div><div class="alert-time">Academic AI · 1 hr ago</div></div></div>
+                <div class="alert-item warn"><div class="alert-dot"></div><div><div class="alert-text">Attendance drop detected in Year 2 — Engineering Dept</div><div class="alert-time">Monitoring System · 2 hr ago</div></div></div>
+                <div class="alert-item info"><div class="alert-dot"></div><div><div class="alert-text">Predicted GPA improvement: 12 students after tutoring</div><div class="alert-time">Predictive Model · Today</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="dash-grid-3">
+            <div class="card">
+              <div class="card-header"><span class="card-title" data-i18n="academic.attendance">Attendance Trend</span></div>
+              <div class="chart-container"><canvas id="attendanceChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title" data-i18n="academic.performance">Performance by Subject</span></div>
+              <div class="chart-container"><canvas id="subjectChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title" data-i18n="academic.progress">Student Progress</span></div>
+              <div class="progress-wrap"><div class="progress-info"><span>Mathematics</span><span>78%</span></div><div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div></div>
+              <div class="progress-wrap"><div class="progress-info"><span>Data Science</span><span>85%</span></div><div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div></div>
+              <div class="progress-wrap"><div class="progress-info"><span>Programming</span><span>92%</span></div><div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div></div>
+              <div class="progress-wrap"><div class="progress-info"><span>Statistics</span><span>69%</span></div><div class="progress-bar"><div class="progress-fill" style="width:69%;background:linear-gradient(90deg,#ffa500,#ff6b35)"></div></div></div>
+              <div class="progress-wrap"><div class="progress-info"><span>English</span><span>74%</span></div><div class="progress-bar"><div class="progress-fill" style="width:74%"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI TUTOR -->
+        <div class="tab-panel" id="edu-tutor">
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header"><span class="card-title">🤖 <span data-i18n="tutor.title">Visual AI Tutor</span></span><span class="card-badge">CerdasNusa AI</span></div>
+              <div class="chat-container">
+                <div class="chat-messages" id="tutor-messages">
+                  <div class="chat-msg ai">👋 Hello! I'm <strong>NusaBot</strong>, your AI tutor powered by CerdasNusa. I can help you with studies, explain concepts, and guide your learning journey. What would you like to learn today?</div>
+                </div>
+                <div class="chat-input-wrap">
+                  <input class="chat-input" id="tutor-input" placeholder="Ask me anything about your studies..." onkeydown="if(event.key==='Enter')sendTutorMsg()">
+                  <button class="chat-send" onclick="sendTutorMsg()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4z"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="tutor.quickTopics">Quick Topics</span></div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <button onclick="askTutor('Explain machine learning in simple terms')" style="padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">🤖 Machine Learning Basics</button>
+                  <button onclick="askTutor('How does Python programming work?')" style="padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">🐍 Python Programming</button>
+                  <button onclick="askTutor('Explain data structures and algorithms')" style="padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">📊 Data Structures</button>
+                  <button onclick="askTutor('What is neural network and deep learning?')" style="padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">🧠 Neural Networks</button>
+                  <button onclick="askTutor('Explain statistical analysis methods')" style="padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">📈 Statistics & Analysis</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title" data-i18n="tutor.stats">Your Learning Stats</span></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div style="text-align:center;padding:14px;background:var(--bg);border-radius:12px;">
+                    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--primary);">24</div>
+                    <div style="font-size:11px;color:var(--text-muted);">Sessions</div>
+                  </div>
+                  <div style="text-align:center;padding:14px;background:var(--bg);border-radius:12px;">
+                    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent2);">87%</div>
+                    <div style="font-size:11px;color:var(--text-muted);">Accuracy</div>
+                  </div>
+                  <div style="text-align:center;padding:14px;background:var(--bg);border-radius:12px;">
+                    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ffa500;">142</div>
+                    <div style="font-size:11px;color:var(--text-muted);">Questions</div>
+                  </div>
+                  <div style="text-align:center;padding:14px;background:var(--bg);border-radius:12px;">
+                    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#9c27b0;">18h</div>
+                    <div style="font-size:11px;color:var(--text-muted);">Study Time</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIBRARY -->
+        <div class="tab-panel" id="edu-library">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><span class="card-title">📚 <span data-i18n="lib.title">AI Digital Library</span></span></div>
+            <div class="library-search">
+              <input class="lib-search-input" id="lib-search" placeholder="Search academic resources, papers, courses...">
+              <button class="lib-search-btn" onclick="libSearch()">🔍 Search</button>
+            </div>
+            <div id="lib-results" style="display:none;padding:16px;background:var(--bg);border-radius:12px;margin-bottom:16px;font-size:14px;color:var(--text);line-height:1.8;"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-i18n="lib.resources">Academic Resources</span></div>
+            <div class="resource-grid">
+              <a class="resource-card" href="https://scholar.google.com" target="_blank"><div class="resource-icon">🎓</div><div class="resource-name">Google Scholar</div><div class="resource-desc">Academic papers & citations</div></a>
+              <a class="resource-card" href="https://www.coursera.org" target="_blank"><div class="resource-icon">💻</div><div class="resource-name">Coursera</div><div class="resource-desc">Online courses from top universities</div></a>
+              <a class="resource-card" href="https://www.edx.org" target="_blank"><div class="resource-icon">🏛️</div><div class="resource-name">edX</div><div class="resource-desc">Learn from MIT, Harvard & more</div></a>
+              <a class="resource-card" href="https://ocw.mit.edu" target="_blank"><div class="resource-icon">🔬</div><div class="resource-name">MIT OpenCourseWare</div><div class="resource-desc">Free MIT course materials</div></a>
+              <a class="resource-card" href="https://www.khanacademy.org" target="_blank"><div class="resource-icon">📖</div><div class="resource-name">Khan Academy</div><div class="resource-desc">Free education for everyone</div></a>
+              <a class="resource-card" href="https://arxiv.org" target="_blank"><div class="resource-icon">📄</div><div class="resource-name">arXiv</div><div class="resource-desc">Research preprints in STEM</div></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSLATION -->
+        <div class="tab-panel" id="edu-translate">
+          <div class="card">
+            <div class="card-header"><span class="card-title">🌐 <span data-i18n="trans.title">Language Translation Assistant</span></span><span class="card-badge">AI-Powered</span></div>
+            <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
+              <select id="trans-from" style="padding:10px 16px;border-radius:10px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:14px;background:var(--surface);">
+                <option value="en">🇬🇧 English</option>
+                <option value="id">🇮🇩 Bahasa Indonesia</option>
+                <option value="ar">🇸🇦 Arabic</option>
+                <option value="zh">🇨🇳 Chinese</option>
+                <option value="ja">🇯🇵 Japanese</option>
+              </select>
+              <button onclick="swapLangs()" style="padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:16px;">⇄</button>
+              <select id="trans-to" style="padding:10px 16px;border-radius:10px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:14px;background:var(--surface);">
+                <option value="id">🇮🇩 Bahasa Indonesia</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="ar">🇸🇦 Arabic</option>
+                <option value="zh">🇨🇳 Chinese</option>
+                <option value="ja">🇯🇵 Japanese</option>
+              </select>
+            </div>
+            <div class="trans-section">
+              <div>
+                <label style="font-size:13px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px;" data-i18n="trans.source">Source Text</label>
+                <textarea class="trans-textarea" id="trans-input" placeholder="Type text to translate..."></textarea>
+              </div>
+              <div>
+                <label style="font-size:13px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px;" data-i18n="trans.result">Translation</label>
+                <textarea class="trans-textarea" id="trans-output" placeholder="Translation appears here..." readonly style="background:var(--bg);"></textarea>
+              </div>
+            </div>
+            <button class="trans-btn" onclick="doTranslate()">🌐 Translate</button>
+          </div>
+          <div class="card" style="margin-top:20px;">
+            <div class="card-header"><span class="card-title" data-i18n="trans.phrases">Common Educational Phrases</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div style="padding:14px;background:var(--bg);border-radius:12px;cursor:pointer;" onclick="setTranslation('Hello, how are you today?','Halo, apa kabar hari ini?')"><div style="font-size:13px;font-weight:600;color:var(--text);">Hello, how are you today?</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">→ Halo, apa kabar hari ini?</div></div>
+              <div style="padding:14px;background:var(--bg);border-radius:12px;cursor:pointer;" onclick="setTranslation('What is your assignment?','Apa tugas kamu?')"><div style="font-size:13px;font-weight:600;color:var(--text);">What is your assignment?</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">→ Apa tugas kamu?</div></div>
+              <div style="padding:14px;background:var(--bg);border-radius:12px;cursor:pointer;" onclick="setTranslation('I need help with mathematics','Saya butuh bantuan matematika')"><div style="font-size:13px;font-weight:600;color:var(--text);">I need help with mathematics</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">→ Saya butuh bantuan matematika</div></div>
+              <div style="padding:14px;background:var(--bg);border-radius:12px;cursor:pointer;" onclick="setTranslation('The exam is next week','Ujian minggu depan')"><div style="font-size:13px;font-weight:600;color:var(--text);">The exam is next week</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">→ Ujian minggu depan</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAREER -->
+        <div class="tab-panel" id="edu-career">
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#9c27b0,#673ab7);"><div class="stat-value" style="color:#9c27b0;">24</div><div class="stat-label" data-i18n="career.scholarships">Active Scholarships</div></div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00d4ff,#1a6cf0);"><div class="stat-value" style="color:#00d4ff;">86</div><div class="stat-label" data-i18n="career.internships">Internship Slots</div></div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#00ff9f,#00c06f);"><div class="stat-value" style="color:#00c06f;">142</div><div class="stat-label" data-i18n="career.jobs">Job Openings</div></div>
+            <div class="stat-card" style="--grad:linear-gradient(90deg,#ffa500,#ff6b35);"><div class="stat-value" style="color:#ffa500;">93%</div><div class="stat-label" data-i18n="career.placement">Graduate Placement</div></div>
+          </div>
+          <div class="opportunity-grid">
+            <div class="opp-card"><span class="opp-tag scholarship">Scholarship</span><div class="opp-title">UNESCO-IHE Fellowship</div><div class="opp-desc">Full scholarships for students in water, sustainability, and environmental sciences from developing countries.</div><a class="opp-link" href="https://www.unesco.org" target="_blank">Apply Now →</a></div>
+            <div class="opp-card"><span class="opp-tag scholarship">Scholarship</span><div class="opp-title">DAAD Germany Scholarship</div><div class="opp-desc">German Academic Exchange for international students pursuing master's or PhD programs in Germany.</div><a class="opp-link" href="https://www.daad.de" target="_blank">Apply Now →</a></div>
+            <div class="opp-card"><span class="opp-tag scholarship">Scholarship</span><div class="opp-title">Chevening UK Awards</div><div class="opp-desc">UK government scholarship for future leaders with postgraduate study opportunities at UK universities.</div><a class="opp-link" href="https://www.chevening.org" target="_blank">Apply Now →</a></div>
+            <div class="opp-card"><span class="opp-tag internship">Internship</span><div class="opp-title">Youth Opportunities Program</div><div class="opp-desc">International youth development and career acceleration opportunities across ASEAN nations.</div><a class="opp-link" href="https://www.youthop.com" target="_blank">Explore →</a></div>
+            <div class="opp-card"><span class="opp-tag career">Career</span><div class="opp-title">AI Engineer — Tech Startup</div><div class="opp-desc">Looking for AI/ML graduates to build smart city solutions. Python, TensorFlow experience preferred.</div><a class="opp-link" href="#" onclick="return false;">View Details →</a></div>
+            <div class="opp-card"><span class="opp-tag career">Career</span><div class="opp-title">Data Scientist — Government</div><div class="opp-desc">Join the national digital transformation initiative. Analyze civic data and build predictive models.</div><a class="opp-link" href="#" onclick="return false;">View Details →</a></div>
+          </div>
+          <div class="card" style="margin-top:8px;">
+            <div class="card-header"><span class="card-title" data-i18n="career.skills">Top In-Demand Skills</span></div>
+            <div class="progress-wrap"><div class="progress-info"><span>Artificial Intelligence / Machine Learning</span><span>96%</span></div><div class="progress-bar"><div class="progress-fill" style="width:96%"></div></div></div>
+            <div class="progress-wrap"><div class="progress-info"><span>Data Science & Analytics</span><span>91%</span></div><div class="progress-bar"><div class="progress-fill" style="width:91%"></div></div></div>
+            <div class="progress-wrap"><div class="progress-info"><span>Cloud Computing (AWS/GCP/Azure)</span><span>87%</span></div><div class="progress-bar"><div class="progress-fill" style="width:87%"></div></div></div>
+            <div class="progress-wrap"><div class="progress-info"><span>Mobile App Development (Flutter)</span><span>83%</span></div><div class="progress-bar"><div class="progress-fill" style="width:83%"></div></div></div>
+            <div class="progress-wrap"><div class="progress-info"><span>Cybersecurity</span><span>78%</span></div><div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI INSIGHTS PAGE -->
+      <div class="page" id="page-aiinsights">
+        <div class="hero-section" style="padding:32px 40px;margin-bottom:24px;">
+          <div class="hero-badge">🧠 AI Engine v2.4</div>
+          <h2 style="font-size:26px;color:#fff;margin-bottom:8px;" data-i18n="ai.title">AI Insights Center</h2>
+          <p style="color:rgba(255,255,255,0.65);font-size:14px;" data-i18n="ai.sub">Predictive analytics and intelligent recommendations powered by CerdasNusa AI</p>
+        </div>
+        <div class="insights-grid">
+          <div class="insight-card"><div class="insight-icon">🏙️</div><div class="insight-title" data-i18n="ai.city">City Health Score</div><div class="insight-text">City infrastructure performing at optimal levels. Traffic AI reduced congestion by 23% this week.</div><div class="insight-score">87 <span>/ 100</span></div></div>
+          <div class="insight-card"><div class="insight-icon">🎓</div><div class="insight-title" data-i18n="ai.edu">Education Index</div><div class="insight-text">Academic performance trending upward. AI tutoring adoption increased by 34% this semester.</div><div class="insight-score">79 <span>/ 100</span></div></div>
+          <div class="insight-card"><div class="insight-icon">🌿</div><div class="insight-title" data-i18n="ai.env">Environmental Score</div><div class="insight-text">Air quality good across 8 of 10 districts. Smart waste collection efficiency at record high.</div><div class="insight-score">82 <span>/ 100</span></div></div>
+          <div class="insight-card"><div class="insight-icon">🚌</div><div class="insight-title" data-i18n="ai.transport">Transport Efficiency</div><div class="insight-text">94% on-time rate achieved this month. AI route optimization saving 8 min per trip on average.</div><div class="insight-score">94 <span>/ 100</span></div></div>
+          <div class="insight-card"><div class="insight-icon">🏥</div><div class="insight-title" data-i18n="ai.health">Healthcare AI</div><div class="insight-text">Emergency response time improved 18%. AI triage system correctly prioritized 97% of cases.</div><div class="insight-score">91 <span>/ 100</span></div></div>
+          <div class="insight-card"><div class="insight-icon">💡</div><div class="insight-title" data-i18n="ai.energy">Energy Efficiency</div><div class="insight-text">Smart grid reduced energy waste by 12%. Solar integration increased to 28% of city power mix.</div><div class="insight-score">76 <span>/ 100</span></div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-i18n="ai.overallChart">Overall Smart City Score (12 months)</span></div>
+            <div class="chart-container-lg"><canvas id="aiOverallChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-i18n="ai.recommendations">AI Recommendations</span></div>
+            <div class="alert-list">
+              <div class="alert-item info"><div class="alert-dot"></div><div><div class="alert-text">Deploy 12 additional smart traffic lights on Ring Road to reduce congestion by estimated 31%</div><div class="alert-time">High Priority · AI Traffic Engine</div></div></div>
+              <div class="alert-item success"><div class="alert-dot"></div><div><div class="alert-text">Expand AI tutoring access to 3 rural schools — predicted 22% improvement in outcomes</div><div class="alert-time">Medium Priority · Education AI</div></div></div>
+              <div class="alert-item warn"><div class="alert-dot"></div><div><div class="alert-text">Flood risk elevated in Medan Barat next 72h — pre-position emergency response teams</div><div class="alert-time">Urgent · Disaster Prediction Engine</div></div></div>
+              <div class="alert-item info"><div class="alert-dot"></div><div><div class="alert-text">Optimize Bus Route 7 — current path 18% longer than AI-calculated optimal route</div><div class="alert-time">Low Priority · Transport AI</div></div></div>
+              <div class="alert-item success"><div class="alert-dot"></div><div><div class="alert-text">Solar panel installation on 8 new public buildings recommended — ROI in 3.4 years</div><div class="alert-time">Medium Priority · Energy AI</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span class="card-title" data-i18n="ai.radar">AI Performance Radar</span></div>
+          <div style="max-width:400px;margin:0 auto;"><div class="chart-container-lg"><canvas id="radarChart"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- ABOUT PAGE -->
+      <div class="page" id="page-about">
+        <div class="about-hero">
+          <h1 data-i18n="about.title">About CerdasNusa</h1>
+          <p data-i18n="about.sub">Building smarter communities through AI-powered technology that serves every citizen of the nation</p>
+        </div>
+        <div class="dash-grid" style="margin-bottom:28px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">🎯 <span data-i18n="about.mission">Our Mission</span></span></div>
+            <p style="color:var(--text-muted);font-size:14px;line-height:1.8;" data-i18n="about.missionText">CerdasNusa is committed to building an intelligent, inclusive, and sustainable national ecosystem that bridges the gap between smart city infrastructure and quality education. We leverage artificial intelligence, data analytics, and modern technology to empower governments, educators, and citizens to make smarter decisions that lead to a better quality of life for all Indonesians.</p>
+            <div style="margin-top:20px;">
+              <div class="card-title" style="margin-bottom:12px;" data-i18n="about.vision">Our Vision</div>
+              <p style="color:var(--text-muted);font-size:14px;line-height:1.8;" data-i18n="about.visionText">To be the leading AI-powered smart ecosystem platform in Southeast Asia — connecting city intelligence with educational excellence to create future-ready, sustainable, and prosperous communities by 2030.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🌍 <span data-i18n="about.sdg">SDGs Contribution</span></span></div>
+            <div class="sdg-grid">
+              <div class="sdg-item" style="background:rgba(255,58,33,0.08);border-color:rgba(255,58,33,0.2);"><div class="sdg-num" style="color:#ff3a21;">3</div><div class="sdg-label" style="color:#ff3a21;">Good Health</div></div>
+              <div class="sdg-item" style="background:rgba(200,25,25,0.08);border-color:rgba(200,25,25,0.2);"><div class="sdg-num" style="color:#c81919;">4</div><div class="sdg-label" style="color:#c81919;">Quality Education</div></div>
+              <div class="sdg-item" style="background:rgba(253,157,36,0.08);border-color:rgba(253,157,36,0.2);"><div class="sdg-num" style="color:#fd9d24;">9</div><div class="sdg-label" style="color:#fd9d24;">Innovation</div></div>
+              <div class="sdg-item" style="background:rgba(253,157,36,0.08);border-color:rgba(253,157,36,0.2);"><div class="sdg-num" style="color:#fd9d24;">11</div><div class="sdg-label" style="color:#fd9d24;">Smart Cities</div></div>
+              <div class="sdg-item" style="background:rgba(63,126,68,0.08);border-color:rgba(63,126,68,0.2);"><div class="sdg-num" style="color:#3f7e44;">13</div><div class="sdg-label" style="color:#3f7e44;">Climate Action</div></div>
+              <div class="sdg-item" style="background:rgba(25,72,166,0.08);border-color:rgba(25,72,166,0.2);"><div class="sdg-num" style="color:#1948a6;">17</div><div class="sdg-label" style="color:#1948a6;">Partnerships</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:28px;">
+          <div class="card-header"><span class="card-title">👥 <span data-i18n="about.team">Our Team</span></span></div>
+          <div class="team-grid">
+            <div class="team-card">
+              <div class="team-avatar" style="background:linear-gradient(135deg,#0f52ba,#00d4ff);">ML</div>
+              <div class="team-name">Mahmud Lawan</div>
+              <div class="team-role" data-i18n="team.leader">Team Leader & Lead Developer</div>
+            </div>
+            <div class="team-card">
+              <div class="team-avatar" style="background:linear-gradient(135deg,#9c27b0,#673ab7);">S</div>
+              <div class="team-name">Setiyadi</div>
+              <div class="team-role" data-i18n="team.dev">Full-Stack Developer</div>
+            </div>
+            <div class="team-card">
+              <div class="team-avatar" style="background:linear-gradient(135deg,#00c06f,#00bcd4);">RK</div>
+              <div class="team-name">Radhiyah Khalisa Hasibuan</div>
+              <div class="team-role" data-i18n="team.design">UI/UX Designer & Researcher</div>
+            </div>
+            <div class="team-card" style="border:2px solid var(--primary);">
+              <div class="team-avatar" style="background:linear-gradient(135deg,#ffa500,#ff6b35);">M</div>
+              <div class="team-name">Martiano S.Pd, S.Kom, M.Kom</div>
+              <div class="team-role" data-i18n="team.supervisor">Academic Supervisor</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏛️ <span data-i18n="about.institution">Institution</span></span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">
+            <div style="padding:20px;background:var(--bg);border-radius:12px;"><div style="font-weight:700;font-size:14px;margin-bottom:6px;" data-i18n="about.university">University</div><div style="font-size:13px;color:var(--text-muted);">Universitas Muhammadiyah Sumatera Utara (UMSU)</div></div>
+            <div style="padding:20px;background:var(--bg);border-radius:12px;"><div style="font-weight:700;font-size:14px;margin-bottom:6px;" data-i18n="about.faculty">Faculty</div><div style="font-size:13px;color:var(--text-muted);">Faculty of Computer Science & Information Technology</div></div>
+            <div style="padding:20px;background:var(--bg);border-radius:12px;"><div style="font-weight:700;font-size:14px;margin-bottom:6px;" data-i18n="about.program">Program</div><div style="font-size:13px;color:var(--text-muted);">Data Science — Undergraduate Program</div></div>
+            <div style="padding:20px;background:var(--bg);border-radius:12px;"><div style="font-weight:700;font-size:14px;margin-bottom:6px;" data-i18n="about.location">Location</div><div style="font-size:13px;color:var(--text-muted);">Medan, North Sumatera, Indonesia</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== I18N ====================
+const LANGS = {
+  en: {
+    'auth.subtitle':'Smart City & Education Ecosystem',
+    'login.title':'Welcome Back','login.sub':'Sign in to your CerdasNusa account','login.btn':'Sign In',
+    'login.switch':'Don\'t have an account? <a onclick="showRegister()">Create Account</a>',
+    'reg.title':'Create Account','reg.sub':'Join the CerdasNusa ecosystem','reg.btn':'Create Account',
+    'reg.switch':'Already have an account? <a onclick="showLogin()">Sign In</a>',
+    'form.email':'Email Address','form.password':'Password','form.name':'Full Name','form.confirm':'Confirm Password',
+    'nav.main':'Main','nav.ecosystem':'Ecosystem','nav.home':'Home','nav.smartcity':'Smart City',
+    'nav.smartedu':'Smart Education','nav.ai':'AI Insights','nav.about':'About','nav.logout':'Logout',
+    'user.role':'System Admin','status.live':'System Live',
+    'hero.badge':'AI-Powered Ecosystem','hero.desc':'An AI-Powered Smart City & Smart Education Ecosystem designed to build smarter communities, intelligent transportation, sustainable public services, and future-ready education connected from learning to career opportunities.',
+    'hero.stat1':'Active Services','hero.stat2':'Citizens Served','hero.stat3':'% System Uptime','hero.stat4':'Smart Schools',
+    'stat.population':'City Population','stat.aqi':'Air Quality Index','stat.activeStudents':'Active Students',
+    'stat.emergency':'Active Emergencies','stat.transport':'Transport On-Time %','stat.sustainability':'Sustainability Score',
+    'chart.cityActivity':'City Activity Overview','alerts.title':'Smart Alerts',
+    'chart.traffic':'Traffic Density','chart.edu':'Education Stats',
+    'map.city':'City Overview Map','weather.humidity':'Humidity','weather.wind':'Wind','weather.rain':'Rainfall','weather.uv':'UV Index',
+    'city.traffic':'Traffic Intelligence','city.disaster':'Disaster & Weather','city.health':'Smart Healthcare',
+    'city.waste':'Waste Management','city.transport':'Public Transport',
+    'traffic.vehicles':'Vehicles Online','traffic.avgTime':'Avg. Travel Time','traffic.signals':'AI Signal Efficiency',
+    'traffic.incidents':'Active Incidents','traffic.liveMap':'Live Traffic Map','traffic.density':'Traffic Density',
+    'traffic.ai':'AI Optimization','traffic.prediction':'Congestion Prediction (24h)',
+    'disaster.rainfall':'Rainfall Today','disaster.flood':'Flood Risk','disaster.air':'Air Quality',
+    'disaster.warnings':'Active Warnings','disaster.map':'Environmental Map','disaster.rainfallChart':'7-Day Rainfall',
+    'disaster.aiAlerts':'AI Early Warnings','disaster.airChart':'Air Quality Trend',
+    'health.ambulances':'Active Ambulances','health.occupancy':'Hospital Occupancy','health.response':'Avg. Response Time',
+    'health.hospitals':'Hospitals Online','health.map':'Health Facilities Map','health.emergency':'Emergency Responses',
+    'health.occupancyChart':'Hospital Occupancy',
+    'waste.bins':'Smart Bins Active','waste.recycling':'Recycling Rate','waste.trucks':'Collection Trucks',
+    'waste.coverage':'Area Coverage','waste.map':'Collection Routes Map','waste.analytics':'Waste Analytics',
+    'waste.fillLevel':'Bin Fill Levels',
+    'transport.buses':'Buses Online','transport.passengers':'Passengers Today','transport.ontime':'On-Time Rate',
+    'transport.wait':'Avg. Wait Time','transport.map':'Live Transport Map','transport.passengerChart':'Passenger Flow',
+    'transport.routes':'Route Status',
+    'edu.academic':'Academic Analytics','edu.tutor':'AI Tutor','edu.library':'Digital Library',
+    'edu.translate':'Translation','edu.career':'Career & Skills',
+    'academic.avgGpa':'Avg. GPA (Sem 5)','academic.attendance':'Attendance Rate','academic.students':'Active Students',
+    'academic.atRisk':'At-Risk Students','academic.gpaChart':'GPA Distribution','academic.aiRec':'AI Recommendations',
+    'academic.performance':'Performance by Subject','academic.progress':'Student Progress',
+    'tutor.title':'Visual AI Tutor','tutor.quickTopics':'Quick Topics','tutor.stats':'Your Learning Stats',
+    'lib.title':'AI Digital Library','lib.resources':'Academic Resources',
+    'trans.title':'Language Translation Assistant','trans.source':'Source Text','trans.result':'Translation',
+    'trans.phrases':'Common Educational Phrases',
+    'career.scholarships':'Active Scholarships','career.internships':'Internship Slots','career.jobs':'Job Openings',
+    'career.placement':'Graduate Placement','career.skills':'Top In-Demand Skills',
+    'ai.title':'AI Insights Center','ai.sub':'Predictive analytics and intelligent recommendations',
+    'ai.city':'City Health Score','ai.edu':'Education Index','ai.env':'Environmental Score',
+    'ai.transport':'Transport Efficiency','ai.health':'Healthcare AI','ai.energy':'Energy Efficiency',
+    'ai.overallChart':'Overall Smart City Score (12 months)','ai.recommendations':'AI Recommendations',
+    'ai.radar':'AI Performance Radar',
+    'about.title':'About CerdasNusa','about.sub':'Building smarter communities through AI-powered technology',
+    'about.mission':'Our Mission','about.missionText':'CerdasNusa is committed to building an intelligent, inclusive, and sustainable national ecosystem that bridges the gap between smart city infrastructure and quality education.',
+    'about.vision':'Our Vision','about.visionText':'To be the leading AI-powered smart ecosystem platform in Southeast Asia — connecting city intelligence with educational excellence to create future-ready, sustainable, and prosperous communities by 2030.',
+    'about.sdg':'SDGs Contribution','about.team':'Our Team',
+    'team.leader':'Team Leader & Lead Developer','team.dev':'Full-Stack Developer',
+    'team.design':'UI/UX Designer & Researcher','team.supervisor':'Academic Supervisor',
+    'about.institution':'Institution','about.university':'University','about.faculty':'Faculty',
+    'about.program':'Program','about.location':'Location'
+  },
+  id: {
+    'auth.subtitle':'Ekosistem Kota Cerdas & Pendidikan',
+    'login.title':'Selamat Datang Kembali','login.sub':'Masuk ke akun CerdasNusa Anda','login.btn':'Masuk',
+    'login.switch':'Belum punya akun? <a onclick="showRegister()">Daftar Sekarang</a>',
+    'reg.title':'Buat Akun','reg.sub':'Bergabung dengan ekosistem CerdasNusa','reg.btn':'Buat Akun',
+    'reg.switch':'Sudah punya akun? <a onclick="showLogin()">Masuk</a>',
+    'form.email':'Alamat Email','form.password':'Kata Sandi','form.name':'Nama Lengkap','form.confirm':'Konfirmasi Kata Sandi',
+    'nav.main':'Utama','nav.ecosystem':'Ekosistem','nav.home':'Beranda','nav.smartcity':'Kota Cerdas',
+    'nav.smartedu':'Pendidikan Cerdas','nav.ai':'Wawasan AI','nav.about':'Tentang','nav.logout':'Keluar',
+    'user.role':'Admin Sistem','status.live':'Sistem Aktif',
+    'hero.badge':'Ekosistem Bertenaga AI','hero.desc':'Ekosistem Kota Cerdas & Pendidikan Cerdas Bertenaga AI yang dirancang untuk membangun komunitas yang lebih cerdas, transportasi yang lebih efisien, pelayanan publik yang berkelanjutan, dan pendidikan siap masa depan yang terhubung dari pembelajaran hingga peluang karier.',
+    'hero.stat1':'Layanan Aktif','hero.stat2':'Warga Dilayani','hero.stat3':'% Uptime Sistem','hero.stat4':'Sekolah Cerdas',
+    'stat.population':'Populasi Kota','stat.aqi':'Indeks Kualitas Udara','stat.activeStudents':'Siswa Aktif',
+    'stat.emergency':'Darurat Aktif','stat.transport':'Transportasi Tepat Waktu %','stat.sustainability':'Skor Keberlanjutan',
+    'chart.cityActivity':'Ikhtisar Aktivitas Kota','alerts.title':'Peringatan Cerdas',
+    'chart.traffic':'Kepadatan Lalu Lintas','chart.edu':'Statistik Pendidikan',
+    'map.city':'Peta Ikhtisar Kota','weather.humidity':'Kelembaban','weather.wind':'Angin','weather.rain':'Curah Hujan','weather.uv':'Indeks UV',
+    'city.traffic':'Intelijen Lalu Lintas','city.disaster':'Bencana & Cuaca','city.health':'Kesehatan Cerdas',
+    'city.waste':'Manajemen Sampah','city.transport':'Transportasi Umum',
+    'traffic.vehicles':'Kendaraan Online','traffic.avgTime':'Rata-rata Waktu Perjalanan','traffic.signals':'Efisiensi Sinyal AI',
+    'traffic.incidents':'Insiden Aktif','traffic.liveMap':'Peta Lalu Lintas Langsung','traffic.density':'Kepadatan Lalu Lintas',
+    'traffic.ai':'Optimasi AI','traffic.prediction':'Prediksi Kemacetan (24 Jam)',
+    'disaster.rainfall':'Curah Hujan Hari Ini','disaster.flood':'Risiko Banjir','disaster.air':'Kualitas Udara',
+    'disaster.warnings':'Peringatan Aktif','disaster.map':'Peta Lingkungan','disaster.rainfallChart':'Curah Hujan 7 Hari',
+    'disaster.aiAlerts':'Peringatan Dini AI','disaster.airChart':'Tren Kualitas Udara',
+    'health.ambulances':'Ambulans Aktif','health.occupancy':'Kapasitas RS','health.response':'Rata-rata Waktu Respons',
+    'health.hospitals':'RS Online','health.map':'Peta Fasilitas Kesehatan','health.emergency':'Respons Darurat',
+    'health.occupancyChart':'Kapasitas Rumah Sakit',
+    'waste.bins':'Tempat Sampah Aktif','waste.recycling':'Tingkat Daur Ulang','waste.trucks':'Truk Pengangkut',
+    'waste.coverage':'Cakupan Area','waste.map':'Peta Rute Pengumpulan','waste.analytics':'Analitik Sampah',
+    'waste.fillLevel':'Tingkat Isian Tempat Sampah',
+    'transport.buses':'Bus Online','transport.passengers':'Penumpang Hari Ini','transport.ontime':'Tingkat Ketepatan Waktu',
+    'transport.wait':'Rata-rata Waktu Tunggu','transport.map':'Peta Transportasi Langsung','transport.passengerChart':'Arus Penumpang',
+    'transport.routes':'Status Rute',
+    'edu.academic':'Analitik Akademik','edu.tutor':'Tutor AI','edu.library':'Perpustakaan Digital',
+    'edu.translate':'Terjemahan','edu.career':'Karier & Keterampilan',
+    'academic.avgGpa':'Rata-rata IPK (Sem 5)','academic.attendance':'Tingkat Kehadiran','academic.students':'Mahasiswa Aktif',
+    'academic.atRisk':'Mahasiswa Berisiko','academic.gpaChart':'Distribusi IPK','academic.aiRec':'Rekomendasi AI',
+    'academic.performance':'Kinerja per Mata Kuliah','academic.progress':'Kemajuan Mahasiswa',
+    'tutor.title':'Tutor AI Visual','tutor.quickTopics':'Topik Cepat','tutor.stats':'Statistik Belajar Anda',
+    'lib.title':'Perpustakaan Digital AI','lib.resources':'Sumber Akademik',
+    'trans.title':'Asisten Terjemahan Bahasa','trans.source':'Teks Sumber','trans.result':'Terjemahan',
+    'trans.phrases':'Frasa Pendidikan Umum',
+    'career.scholarships':'Beasiswa Aktif','career.internships':'Slot Magang','career.jobs':'Lowongan Kerja',
+    'career.placement':'Penempatan Lulusan','career.skills':'Keterampilan Paling Dicari',
+    'ai.title':'Pusat Wawasan AI','ai.sub':'Analitik prediktif dan rekomendasi cerdas',
+    'ai.city':'Skor Kesehatan Kota','ai.edu':'Indeks Pendidikan','ai.env':'Skor Lingkungan',
+    'ai.transport':'Efisiensi Transportasi','ai.health':'AI Kesehatan','ai.energy':'Efisiensi Energi',
+    'ai.overallChart':'Skor Kota Cerdas Keseluruhan (12 bulan)','ai.recommendations':'Rekomendasi AI',
+    'ai.radar':'Radar Kinerja AI',
+    'about.title':'Tentang CerdasNusa','about.sub':'Membangun komunitas lebih cerdas melalui teknologi AI',
+    'about.mission':'Misi Kami','about.missionText':'CerdasNusa berkomitmen membangun ekosistem nasional yang cerdas, inklusif, dan berkelanjutan yang menjembatani kesenjangan antara infrastruktur kota cerdas dan pendidikan berkualitas.',
+    'about.vision':'Visi Kami','about.visionText':'Menjadi platform ekosistem cerdas bertenaga AI terdepan di Asia Tenggara yang menghubungkan kecerdasan kota dengan keunggulan pendidikan untuk menciptakan komunitas siap masa depan yang berkelanjutan dan sejahtera pada tahun 2030.',
+    'about.sdg':'Kontribusi SDGs','about.team':'Tim Kami',
+    'team.leader':'Ketua Tim & Pengembang Utama','team.dev':'Pengembang Full-Stack',
+    'team.design':'Desainer UI/UX & Peneliti','team.supervisor':'Pembimbing Akademik',
+    'about.institution':'Institusi','about.university':'Universitas','about.faculty':'Fakultas',
+    'about.program':'Program','about.location':'Lokasi'
+  }
+};
+
+let currentLang = 'en';
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === lang));
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (LANGS[lang][k]) el.textContent = LANGS[lang][k]; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { const k = el.getAttribute('data-i18n-html'); if (LANGS[lang][k]) el.innerHTML = LANGS[lang][k]; });
+}
+
+// ==================== AUTH ====================
+const DEMO = {email:'demo@cerdas.id', password:'demo1234', name:'Mahmud Lawan'};
+
+function getUsers() { try { return JSON.parse(localStorage.getItem('cn_users') || '[]'); } catch { return []; } }
+function saveUsers(u) { localStorage.setItem('cn_users', JSON.stringify(u)); }
+function getSession() { try { return JSON.parse(sessionStorage.getItem('cn_session') || localStorage.getItem('cn_session_persist') || 'null'); } catch { return null; } }
+function saveSession(u) { const d = JSON.stringify(u); sessionStorage.setItem('cn_session', d); localStorage.setItem('cn_session_persist', d); }
+function clearSession() { sessionStorage.removeItem('cn_session'); localStorage.removeItem('cn_session_persist'); }
+
+function showLogin() { document.getElementById('login-page').style.display='flex'; document.getElementById('register-page').style.display='none'; }
+function showRegister() { document.getElementById('register-page').style.display='flex'; document.getElementById('login-page').style.display='none'; }
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  if (!email || !pass) { errEl.textContent = 'Please fill all fields.'; errEl.style.display = 'block'; return; }
+  // Check demo
+  if (email === DEMO.email && pass === DEMO.password) { initApp({name: DEMO.name, email: DEMO.email}); return; }
+  // Check registered
+  const users = getUsers();
+  const user = users.find(u => u.email === email && u.password === pass);
+  if (!user) { errEl.textContent = 'Invalid email or password.'; errEl.style.display = 'block'; return; }
+  initApp(user);
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  const errEl = document.getElementById('reg-error');
+  errEl.style.display = 'none';
+  if (!name || !email || !pass || !pass2) { errEl.textContent = 'Please fill all fields.'; errEl.style.display = 'block'; return; }
+  if (pass !== pass2) { errEl.textContent = 'Passwords do not match.'; errEl.style.display = 'block'; return; }
+  if (pass.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; errEl.style.display = 'block'; return; }
+  const users = getUsers();
+  if (users.find(u => u.email === email) || email === DEMO.email) { errEl.textContent = 'Email already registered.'; errEl.style.display = 'block'; return; }
+  const user = {name, email, password: pass};
+  users.push(user);
+  saveUsers(users);
+  initApp(user);
+}
+
+function initApp(user) {
+  saveSession(user);
+  document.getElementById('auth-pages').style.display = 'none';
+  document.getElementById('main-app').classList.add('active');
+  document.getElementById('sidebar-username').textContent = user.name;
+  document.getElementById('sidebar-avatar').textContent = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  initCharts();
+  initMaps();
+  initCounters();
+  initAlerts();
+  initNotifications();
+  setLang(currentLang);
+  updateClock();
+  setInterval(updateClock, 60000);
+  animateStats();
+}
+
+function doLogout() {
+  clearSession();
+  document.getElementById('main-app').classList.remove('active');
+  document.getElementById('auth-pages').style.display = 'block';
+  showLogin();
+}
+
+// ==================== CHECK SESSION ====================
+window.addEventListener('load', () => {
+  const session = getSession();
+  if (session) {
+    initApp(session);
+  }
+});
+
+// ==================== NAVIGATION ====================
+const pageTitles = {
+  home: {en:'Dashboard', id:'Dasbor'},
+  smartcity: {en:'Smart City Command Center', id:'Pusat Komando Kota Cerdas'},
+  smartedu: {en:'Smart Education Platform', id:'Platform Pendidikan Cerdas'},
+  aiinsights: {en:'AI Insights Center', id:'Pusat Wawasan AI'},
+  about: {en:'About CerdasNusa', id:'Tentang CerdasNusa'}
+};
+
+let mapsInit = {};
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+page+"'")) n.classList.add('active');
+  });
+  document.getElementById('page-title').textContent = pageTitles[page][currentLang] || pageTitles[page].en;
+  closeSidebar();
+  // Init maps lazily
+  if (!mapsInit[page]) {
+    setTimeout(() => {
+      if (page === 'smartcity') {
+        initCityMapTraffic();
+        initCityMapDisaster();
+        initCityMapHealth();
+        initCityMapWaste();
+        initCityMapTransport();
+        initCityCharts();
+      }
+      if (page === 'smartedu') initEduCharts();
+      if (page === 'aiinsights') initAICharts();
+      mapsInit[page] = true;
+    }, 100);
+  }
+}
+
+// ==================== SIDEBAR ====================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ==================== TABS ====================
+function switchCityTab(tab) {
+  document.querySelectorAll('#page-smartcity .tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#page-smartcity .tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('city-'+tab).classList.add('active');
+  event && event.target && event.target.classList.add('active');
+}
+function switchEduTab(tab) {
+  document.querySelectorAll('#page-smartedu .tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#page-smartedu .tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('edu-'+tab).classList.add('active');
+  event && event.target && event.target.classList.add('active');
+  if (tab === 'tutor' && !mapsInit['edu-tutor']) { mapsInit['edu-tutor'] = true; }
+}
+
+// ==================== MAPS ====================
+const MEDAN_CENTER = [3.5952, 98.6722];
+function makeMap(id, center, zoom) {
+  try {
+    if (window['_map_'+id]) { window['_map_'+id].remove(); }
+    const map = L.map(id, {zoomControl:true, scrollWheelZoom:false}).setView(center||MEDAN_CENTER, zoom||13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:19}).addTo(map);
+    window['_map_'+id] = map;
+    return map;
+  } catch(e) { return null; }
+}
+
+function initCityMap() {
+  const map = makeMap('city-map', MEDAN_CENTER, 13);
+  if (!map) return;
+  const pois = [
+    {lat:3.5952,lng:98.6722,title:'City Hall',icon:'🏛️',color:'#0f52ba'},
+    {lat:3.6050,lng:98.6800,title:'RSUP Adam Malik',icon:'🏥',color:'#ff5252'},
+    {lat:3.5850,lng:98.6650,title:'University District',icon:'🎓',color:'#9c27b0'},
+    {lat:3.6100,lng:98.6600,title:'Smart Traffic Hub',icon:'🚦',color:'#ffa500'},
+    {lat:3.5800,lng:98.6900,title:'Waste Management Center',icon:'♻️',color:'#00c06f'},
+  ];
+  pois.forEach(p => {
+    L.marker([p.lat,p.lng]).addTo(map).bindPopup(`<b>${p.icon} ${p.title}</b>`);
+  });
+}
+
+function initCityMapTraffic() {
+  const map = makeMap('traffic-map', MEDAN_CENTER, 13);
+  if (!map) return;
+  const roads = [[3.5800,98.6550],[3.5900,98.6700],[3.6000,98.6800],[3.6100,98.6900]];
+  L.polyline(roads, {color:'#ff5252',weight:5,opacity:0.7}).addTo(map).bindPopup('🔴 Congested — Jl. Sudirman');
+  L.polyline([[3.5750,98.6800],[3.5900,98.6900],[3.6050,98.6950]],{color:'#ffa500',weight:4,opacity:0.7}).addTo(map).bindPopup('🟡 Moderate Traffic');
+  L.polyline([[3.5650,98.6600],[3.5800,98.6700],[3.6000,98.6650]],{color:'#00c06f',weight:4,opacity:0.7}).addTo(map).bindPopup('🟢 Clear Road');
+  ['🚗','🚕','🚌'].forEach((v,i) => {
+    L.marker([3.590+i*0.008, 98.665+i*0.006]).addTo(map).bindPopup(v+' Live Vehicle');
+  });
+}
+
+function initCityMapDisaster() {
+  const map = makeMap('disaster-map', MEDAN_CENTER, 12);
+  if (!map) return;
+  L.circle([3.5952,98.6722],{color:'#00bcd4',fillColor:'#00bcd4',fillOpacity:0.15,radius:1500}).addTo(map).bindPopup('💧 Flood Risk Zone — Low');
+  L.circle([3.6200,98.6500],{color:'#ffa500',fillColor:'#ffa500',fillOpacity:0.2,radius:1000}).addTo(map).bindPopup('🌧️ High Rainfall Area');
+  L.marker([3.5952,98.6722]).addTo(map).bindPopup('🌤️ Medan Weather Station — 29°C');
+}
+
+function initCityMapHealth() {
+  const map = makeMap('health-map', MEDAN_CENTER, 13);
+  if (!map) return;
+  const hospitals = [
+    {lat:3.6050,lng:98.6800,name:'RSUP H. Adam Malik'},
+    {lat:3.5800,lng:98.6650,name:'RS Pirngadi'},
+    {lat:3.5950,lng:98.7000,name:'RS Permata Bunda'},
+    {lat:3.6150,lng:98.6750,name:'RS Columbia Asia'},
+    {lat:3.5700,lng:98.6900,name:'RSUD Deli Serdang'},
+  ];
+  hospitals.forEach(h => L.marker([h.lat,h.lng]).addTo(map).bindPopup('🏥 '+h.name));
+  L.marker([3.600,98.680],{opacity:0.8}).addTo(map).bindPopup('🚑 Ambulance Unit 1 — En route');
+  L.marker([3.585,98.695],{opacity:0.8}).addTo(map).bindPopup('🚑 Ambulance Unit 2 — Available');
+}
+
+function initCityMapWaste() {
+  const map = makeMap('waste-map', MEDAN_CENTER, 13);
+  if (!map) return;
+  const zones = [[3.600,98.672],[3.595,98.685],[3.580,98.670],[3.610,98.680],[3.590,98.660]];
+  zones.forEach((z,i) => L.circle(z,{color:'#795548',fillColor:'#795548',fillOpacity:0.2,radius:500}).addTo(map).bindPopup('♻️ Collection Zone '+(i+1)));
+  L.polyline([[3.580,98.660],[3.590,98.670],[3.600,98.680],[3.610,98.685]],{color:'#795548',weight:3,dashArray:'5,10'}).addTo(map).bindPopup('🚛 Collection Route A');
+}
+
+function initCityMapTransport() {
+  const map = makeMap('transport-map', MEDAN_CENTER, 13);
+  if (!map) return;
+  L.polyline([[3.570,98.660],[3.580,98.670],[3.595,98.680],[3.610,98.690]],{color:'#3f51b5',weight:4}).addTo(map).bindPopup('🚌 Route 12 — Medan Mall ↔ Amplas');
+  L.polyline([[3.560,98.690],[3.575,98.695],[3.595,98.700],[3.615,98.700]],{color:'#00bcd4',weight:4}).addTo(map).bindPopup('🚌 Route 23 — Petisah ↔ Pulo Brayan');
+  ['🚌','🚌','🚌'].forEach((b,i) => L.marker([3.580+i*0.010, 98.668+i*0.006]).addTo(map).bindPopup(b+' Bus Unit '+(i+1)+' — Live'));
+}
+
+function initMaps() { setTimeout(initCityMap, 200); }
+
+// ==================== CHARTS ====================
+let charts = {};
+function destroyChart(id) { if(charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function initCharts() {
+  // City Activity
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  destroyChart('cityActivity');
+  charts['cityActivity'] = new Chart(document.getElementById('cityActivityChart'),{
+    type:'line',
+    data:{labels:months,datasets:[
+      {label:'City Score',data:[72,75,74,78,80,82,81,85,87,86,89,91],borderColor:'#0f52ba',backgroundColor:'rgba(15,82,186,0.08)',tension:0.4,fill:true,pointRadius:3},
+      {label:'Education',data:[65,68,70,72,75,76,78,80,82,81,84,87],borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,0.05)',tension:0.4,fill:true,pointRadius:3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{min:60,max:100,grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+  // Traffic Home
+  destroyChart('trafficHome');
+  charts['trafficHome'] = new Chart(document.getElementById('trafficHomeChart'),{
+    type:'bar',
+    data:{labels:['6am','9am','12pm','3pm','6pm','9pm'],datasets:[{label:'Vehicles/h',data:[820,2400,1800,1600,2800,1200],backgroundColor:['#00c06f','#ff5252','#ffa500','#00d4ff','#ff5252','#0f52ba'],borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}}
+  });
+  // Edu Home
+  destroyChart('eduHome');
+  charts['eduHome'] = new Chart(document.getElementById('eduHomeChart'),{
+    type:'doughnut',
+    data:{labels:['Excellent','Good','Average','At Risk'],datasets:[{data:[42,35,15,8],backgroundColor:['#00c06f','#0f52ba','#ffa500','#ff5252'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},cutout:'65%'}
+  });
+}
+
+function initCityCharts() {
+  const hours = Array.from({length:24},(_,i)=>i+':00');
+  // Traffic Density
+  destroyChart('trafficDensity');
+  charts['trafficDensity'] = new Chart(document.getElementById('trafficDensityChart'),{
+    type:'bar',
+    data:{labels:hours.filter((_,i)=>i%3===0),datasets:[{label:'Density',data:[200,180,150,300,1800,2200,1900,1600,1800,2400,2200,1800,2000,2100,2300,2600,2400,1800,1400,1000,800,600,400,300],backgroundColor:'rgba(255,82,82,0.7)',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}}
+  });
+  // Congestion
+  destroyChart('congestion');
+  charts['congestion'] = new Chart(document.getElementById('congestionChart'),{
+    type:'line',
+    data:{labels:['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'],
+      datasets:[
+        {label:'Current',data:[15,10,8,25,85,70,65,72,80,92,75,40],borderColor:'#ff5252',tension:0.4,fill:false},
+        {label:'Predicted',data:[12,9,7,28,82,68,70,75,85,90,72,38],borderColor:'#ffa500',tension:0.4,borderDash:[5,5],fill:false}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}}
+  });
+  // Rainfall
+  destroyChart('rainfall');
+  charts['rainfall'] = new Chart(document.getElementById('rainfallChart'),{
+    type:'bar',
+    data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'mm',data:[2.1,0.5,8.4,4.2,1.8,12.6,3.3],backgroundColor:'rgba(0,188,212,0.7)',borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}}
+  });
+  // Air Quality
+  destroyChart('airQuality');
+  charts['airQuality'] = new Chart(document.getElementById('airQualityChart'),{
+    type:'line',
+    data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'AQI',data:[92,88,95,89,85,91,87],borderColor:'#00c06f',backgroundColor:'rgba(0,192,111,0.1)',tension:0.4,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{min:60,max:120},x:{grid:{display:false}}}}
+  });
+  // Health
+  destroyChart('health');
+  charts['health'] = new Chart(document.getElementById('healthChart'),{
+    type:'line',
+    data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Emergency Calls',data:[12,8,15,10,9,18,11],borderColor:'#ff5252',tension:0.4,fill:false},{label:'Response <10min',data:[11,8,14,9,9,16,10],borderColor:'#00c06f',tension:0.4,fill:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}}
+  });
+  // Waste
+  destroyChart('waste');
+  charts['waste'] = new Chart(document.getElementById('wasteChart'),{
+    type:'doughnut',
+    data:{labels:['Organic','Plastic','Metal','Glass','Other'],datasets:[{data:[45,25,12,8,10],backgroundColor:['#00c06f','#00d4ff','#ffa500','#9c27b0','#ff5252'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},cutout:'60%'}
+  });
+  // Transport
+  destroyChart('transport');
+  charts['transport'] = new Chart(document.getElementById('transportChart'),{
+    type:'line',
+    data:{labels:['6am','8am','10am','12pm','2pm','4pm','6pm','8pm','10pm'],datasets:[{label:'Passengers',data:[400,1800,1200,900,800,1100,2200,1500,600],borderColor:'#3f51b5',backgroundColor:'rgba(63,81,181,0.1)',tension:0.4,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}}
+  });
+}
+
+function initEduCharts() {
+  // GPA
+  destroyChart('gpa');
+  charts['gpa'] = new Chart(document.getElementById('gpaChart'),{
+    type:'bar',
+    data:{labels:['<2.0','2.0-2.5','2.5-3.0','3.0-3.5','3.5-4.0'],datasets:[{label:'Students',data:[5,28,72,142,95],backgroundColor:['#ff5252','#ffa500','#00d4ff','#0f52ba','#00c06f'],borderRadius:8}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}}
+  });
+  // Attendance
+  destroyChart('attendance');
+  charts['attendance'] = new Chart(document.getElementById('attendanceChart'),{
+    type:'line',
+    data:{labels:['Week 1','Week 2','Week 3','Week 4','Week 5','Week 6','Week 7','Week 8'],datasets:[{label:'Attendance %',data:[88,91,89,93,90,92,91,94],borderColor:'#0f52ba',backgroundColor:'rgba(15,82,186,0.1)',tension:0.4,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:80,max:100},x:{grid:{display:false}}}}
+  });
+  // Subject
+  destroyChart('subject');
+  charts['subject'] = new Chart(document.getElementById('subjectChart'),{
+    type:'radar',
+    data:{labels:['Math','DS','Programming','Statistics','English','Research'],datasets:[{label:'Class Average',data:[78,85,92,69,74,81],backgroundColor:'rgba(0,212,255,0.15)',borderColor:'#00d4ff',pointBackgroundColor:'#00d4ff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:50,max:100,grid:{color:'rgba(0,0,0,0.08)'}}}}
+  });
+}
+
+function initAICharts() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  destroyChart('aiOverall');
+  charts['aiOverall'] = new Chart(document.getElementById('aiOverallChart'),{
+    type:'line',
+    data:{labels:months,datasets:[
+      {label:'City Score',data:[72,75,74,78,80,82,81,85,87,86,89,91],borderColor:'#0f52ba',tension:0.4,fill:false},
+      {label:'Education',data:[65,68,70,72,75,76,78,80,82,81,84,87],borderColor:'#00d4ff',tension:0.4,fill:false},
+      {label:'Environment',data:[70,72,71,75,76,78,79,81,82,80,83,84],borderColor:'#00c06f',tension:0.4,fill:false},
+      {label:'Transport',data:[80,82,84,86,87,88,89,90,91,92,93,94],borderColor:'#ffa500',tension:0.4,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{min:60,max:100},x:{grid:{display:false}}}}
+  });
+  destroyChart('radar');
+  charts['radar'] = new Chart(document.getElementById('radarChart'),{
+    type:'radar',
+    data:{labels:['City Health','Education','Environment','Transport','Healthcare','Energy'],datasets:[{label:'CerdasNusa AI Score',data:[87,79,82,94,91,76],backgroundColor:'rgba(0,212,255,0.15)',borderColor:'#00d4ff',pointBackgroundColor:'#00d4ff',pointRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:60,max:100,grid:{color:'rgba(0,0,0,0.08)'}}},plugins:{legend:{position:'top'}}}
+  });
+}
+
+// ==================== COUNTERS ====================
+function initCounters() {
+  document.querySelectorAll('[data-counter]').forEach(el => {
+    const target = el.getAttribute('data-counter');
+    if (target.includes('M')) {
+      animateCounter(el, 0, 1.2, 2000, v => v.toFixed(1)+'M');
+    } else if (target.includes('%')) {
+      animateCounter(el, 0, parseInt(target), 2000, v => Math.round(v)+'%');
+    } else {
+      animateCounter(el, 0, parseInt(target.replace(/,/g,'')), 2000, v => Math.round(v).toLocaleString());
+    }
+  });
+}
+function animateCounter(el, from, to, duration, fmt) {
+  const start = performance.now();
+  function update(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = fmt(from + (to - from) * eased);
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// ==================== ALERTS ====================
+function initAlerts() {
+  const alertsData = [
+    {type:'danger',text:{en:'⚠️ Traffic congestion detected on Jl. Sudirman — AI rerouting active',id:'⚠️ Kemacetan terdeteksi di Jl. Sudirman — AI sedang mengalihkan rute'},time:'2 min ago'},
+    {type:'warn',text:{en:'🌧️ Heavy rain forecast for Medan Barat at 18:00',id:'🌧️ Prakiraan hujan deras di Medan Barat pukul 18:00'},time:'5 min ago'},
+    {type:'info',text:{en:'🎓 18 students flagged for academic intervention',id:'🎓 18 mahasiswa teridentifikasi perlu intervensi akademik'},time:'12 min ago'},
+    {type:'success',text:{en:'✅ Bus Route 12 — On schedule, 94% efficiency',id:'✅ Rute Bus 12 — Tepat waktu, efisiensi 94%'},time:'18 min ago'},
+    {type:'info',text:{en:'♻️ Zone A waste bins 85% full — collection dispatched',id:'♻️ Tempat sampah zona A 85% penuh — pengangkutan dikirimkan'},time:'25 min ago'},
+  ];
+  const container = document.getElementById('home-alerts');
+  if (!container) return;
+  container.innerHTML = '';
+  alertsData.slice(0,4).forEach(a => {
+    container.innerHTML += `<div class="alert-item ${a.type}"><div class="alert-dot"></div><div><div class="alert-text">${a.text.en}</div><div class="alert-time">${a.time}</div></div></div>`;
+  });
+}
+
+// ==================== NOTIFICATIONS ====================
+function initNotifications() {
+  const notifs = [
+    {icon:'⚠️',bg:'rgba(255,82,82,0.1)',msg:'Traffic incident on Jl. Sudirman',time:'2 min ago'},
+    {icon:'🌧️',bg:'rgba(255,165,0,0.1)',msg:'Weather alert: Heavy rain tonight',time:'5 min ago'},
+    {icon:'🎓',bg:'rgba(15,82,186,0.1)',msg:'Academic report ready',time:'1 hr ago'},
+    {icon:'🚌',bg:'rgba(63,81,181,0.1)',msg:'Route 7 delayed by 8 minutes',time:'2 hr ago'},
+  ];
+  const list = document.getElementById('notif-list');
+  list.innerHTML = notifs.map(n => `
+    <div class="notif-item">
+      <div class="notif-icon-wrap" style="background:${n.bg}">${n.icon}</div>
+      <div><div class="notif-msg">${n.msg}</div><div class="notif-t">${n.time}</div></div>
+    </div>`).join('');
+}
+function toggleNotif() { document.getElementById('notif-panel').classList.toggle('open'); }
+function clearNotifs() { document.getElementById('notif-list').innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">No notifications</div>'; document.querySelector('.notif-dot').style.display='none'; }
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  if (panel && !panel.contains(e.target) && !e.target.closest('.topbar-btn')) panel.classList.remove('open');
+});
+
+// ==================== CLOCK ====================
+function updateClock() {
+  const now = new Date();
+  const ts = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  // Could display somewhere
+}
+
+// ==================== ANIMATED STATS ====================
+function animateStats() {
+  setTimeout(() => {
+    document.querySelectorAll('.progress-fill').forEach(el => {
+      const w = el.style.width;
+      el.style.width = '0';
+      setTimeout(() => el.style.width = w, 100);
+    });
+  }, 500);
+}
+
+// ==================== AI TUTOR ====================
+const tutorResponses = {
+  'machine learning': "Machine Learning (ML) is a subset of AI that enables computers to learn from data without being explicitly programmed. Think of it like teaching a child — instead of giving exact rules, you show examples and the system finds patterns. There are 3 main types:\n\n1. **Supervised Learning** — learns from labeled data (e.g., spam detection)\n2. **Unsupervised Learning** — finds patterns in unlabeled data (e.g., clustering)\n3. **Reinforcement Learning** — learns through rewards and penalties\n\nKey algorithms: Linear Regression, Decision Trees, Random Forests, SVM, Neural Networks. 🤖",
+  'python': "Python is one of the most popular programming languages, especially for AI/Data Science! Here's why:\n\n✅ **Simple syntax** — reads like English\n✅ **Rich libraries** — NumPy, Pandas, TensorFlow, Scikit-learn\n✅ **Versatile** — web, AI, data, automation\n\n**Quick example:**\n```python\n# Hello World\nprint('Hello, CerdasNusa!')\n\n# List comprehension\nscores = [85, 92, 78, 96, 88]\navg = sum(scores) / len(scores)\nprint(f'Average: {avg:.1f}')\n```\n\nStart with variables, loops, functions, then move to OOP! 🐍",
+  'data structures': "Data structures organize and store data efficiently. The key ones you need:\n\n📦 **Array/List** — ordered collection (O(1) access)\n🔗 **Linked List** — nodes connected by pointers\n📚 **Stack** — LIFO (Last In, First Out)\n🚶 **Queue** — FIFO (First In, First Out)\n🌳 **Tree** — hierarchical structure\n🕸️ **Graph** — nodes connected by edges\n🗂️ **Hash Table** — key-value pairs (O(1) avg)\n\nFor Data Science, focus on Arrays, Hash Tables, and Trees first. They power most ML algorithms! 💡",
+  'neural network': "Neural Networks are AI systems inspired by the human brain! 🧠\n\nStructure:\n- **Input Layer** → receives data\n- **Hidden Layers** → process & transform data\n- **Output Layer** → produces result\n\nEach connection has a **weight** that gets adjusted during training (backpropagation).\n\nTypes:\n- **CNN** — great for images\n- **RNN/LSTM** — great for sequences/text\n- **Transformer** — powers GPT, BERT (NLP)\n- **GAN** — generates synthetic data\n\nDeep Learning = Neural Networks with many hidden layers! Used in face recognition, voice assistants, ChatGPT. 🚀",
+  'statistics': "Statistics is the backbone of Data Science! Key concepts:\n\n📊 **Descriptive Stats**: Mean, Median, Mode, Std Dev, Variance\n🔮 **Inferential Stats**: Hypothesis testing, p-values, confidence intervals\n📈 **Distributions**: Normal, Binomial, Poisson, t-distribution\n🔗 **Correlation**: Pearson, Spearman (measures relationship strength)\n📉 **Regression**: Linear, Logistic (predicting outcomes)\n\n**Key formula — Standard Deviation:**\nσ = √(Σ(x-μ)²/n)\n\nAlways start EDA (Exploratory Data Analysis) before modeling! 📐",
+  'default': "That's a great question! As your AI tutor, I'm here to help you learn effectively. I can explain concepts in Data Science, Programming, Machine Learning, Statistics, and more.\n\n💡 **Try asking me about:**\n- Machine Learning algorithms\n- Python programming\n- Data structures\n- Neural networks\n- Statistical analysis\n- Research methodology\n\nWhat specific topic would you like to explore deeper? 🎓"
+};
+
+async function sendTutorMsg() {
+  const input = document.getElementById('tutor-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  const messages = document.getElementById('tutor-messages');
+  messages.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+  messages.innerHTML += `<div class="chat-msg ai typing" id="typing-indicator"><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  messages.scrollTop = messages.scrollHeight;
+  await new Promise(r => setTimeout(r, 1200 + Math.random()*800));
+  const typingEl = document.getElementById('typing-indicator');
+  if (typingEl) typingEl.remove();
+  const lower = msg.toLowerCase();
+  let response = tutorResponses.default;
+  for (const key of Object.keys(tutorResponses)) {
+    if (lower.includes(key)) { response = tutorResponses[key]; break; }
+  }
+  messages.innerHTML += `<div class="chat-msg ai">${response.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`;
+  messages.scrollTop = messages.scrollHeight;
+}
+function askTutor(msg) { document.getElementById('tutor-input').value = msg; sendTutorMsg(); }
+
+// ==================== LIBRARY ====================
+function libSearch() {
+  const q = document.getElementById('lib-search').value.trim();
+  if (!q) return;
+  const results = document.getElementById('lib-results');
+  results.style.display = 'block';
+  results.innerHTML = `<div style="color:var(--text-muted);font-size:13px;margin-bottom:8px;">Searching AI-powered library for: "<strong>${q}</strong>"...</div>`;
+  setTimeout(() => {
+    const topics = {
+      'machine learning': ['Introduction to Machine Learning — Stanford CS229','Pattern Recognition and Machine Learning — Bishop','Hands-On Machine Learning with Scikit-Learn — Géron'],
+      'data': ['Data Science from Scratch — Grus','Python for Data Analysis — McKinney','The Data Warehouse Toolkit — Kimball'],
+      'python': ['Python Crash Course — Matthes','Fluent Python — Ramalho','Automate the Boring Stuff — Sweigart'],
+      'ai': ['Artificial Intelligence: A Modern Approach — Russell','Deep Learning — Goodfellow','The Master Algorithm — Domingos'],
+    };
+    let found = [];
+    for (const key of Object.keys(topics)) {
+      if (q.toLowerCase().includes(key)) { found = topics[key]; break; }
+    }
+    if (!found.length) found = ['Academic resources for "'+q+'" found in Google Scholar','Related courses available on Coursera and edX','Research papers available on arXiv and ResearchGate'];
+    results.innerHTML = `<div style="font-weight:600;margin-bottom:10px;color:var(--text);">📚 AI-curated results for "${q}":</div>` + found.map((r,i) => `<div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--primary);font-weight:600;">${i+1}.</span> ${r}</div>`).join('');
+  }, 800);
+}
+
+// ==================== TRANSLATION ====================
+const translationMap = {
+  'hello': {en:'Hello',id:'Halo'},
+  'how are you': {en:'How are you?',id:'Apa kabar?'},
+  'good morning': {en:'Good morning',id:'Selamat pagi'},
+  'thank you': {en:'Thank you',id:'Terima kasih'},
+  'student': {en:'Student',id:'Mahasiswa'},
+  'education': {en:'Education',id:'Pendidikan'},
+  'smart city': {en:'Smart City',id:'Kota Cerdas'},
+  'artificial intelligence': {en:'Artificial Intelligence',id:'Kecerdasan Buatan'},
+  'halo': {en:'Hello',id:'Halo'},
+  'apa kabar': {en:'How are you?',id:'Apa kabar?'},
+  'terima kasih': {en:'Thank you',id:'Terima kasih'},
+  'mahasiswa': {en:'Student',id:'Mahasiswa'},
+  'pendidikan': {en:'Education',id:'Pendidikan'},
+  'selamat pagi': {en:'Good morning',id:'Selamat pagi'},
+};
+
+async function doTranslate() {
+  const input = document.getElementById('trans-input').value.trim();
+  const from = document.getElementById('trans-from').value;
+  const to = document.getElementById('trans-to').value;
+  const output = document.getElementById('trans-output');
+  if (!input) return;
+  output.value = 'Translating...';
+  await new Promise(r => setTimeout(r, 800));
+  if (from === to) { output.value = input; return; }
+  const lower = input.toLowerCase();
+  let translated = null;
+  for (const [key, val] of Object.entries(translationMap)) {
+    if (lower.includes(key)) { translated = val[to] || val[from] || input; break; }
+  }
+  if (!translated) {
+    // Simple word-by-word for common pairs
+    const enToId = {'the':'','a':'','is':'adalah','are':'adalah','this':'ini','that':'itu','and':'dan','or':'atau','in':'di','on':'pada','at':'pada','for':'untuk','with':'dengan','of':'dari','to':'ke','you':'kamu','i':'saya','we':'kami','my':'saya','your':'kamu','smart':'cerdas','city':'kota','education':'pendidikan','school':'sekolah','student':'mahasiswa','teacher':'guru','learn':'belajar','study':'belajar','university':'universitas','data':'data','science':'ilmu'};
+    const idToEn = Object.fromEntries(Object.entries(enToId).map(([k,v])=>[v,k]));
+    const dict = from==='en'?enToId:(from==='id'?idToEn:{});
+    const words = input.split(' ');
+    const result = words.map(w => dict[w.toLowerCase()] || w).join(' ');
+    translated = result;
+  }
+  output.value = translated;
+}
+
+function swapLangs() {
+  const from = document.getElementById('trans-from');
+  const to = document.getElementById('trans-to');
+  const tempVal = from.value;
+  from.value = to.value;
+  to.value = tempVal;
+  const inp = document.getElementById('trans-input');
+  const out = document.getElementById('trans-output');
+  const tempText = inp.value;
+  inp.value = out.value;
+  out.value = tempText;
+}
+
+function setTranslation(src, tgt) {
+  document.getElementById('trans-input').value = src;
+  document.getElementById('trans-output').value = tgt;
+}
+
+// ==================== KEYBOARD ENTER ====================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-page').style.display !== 'none') {
+    if (document.activeElement.id === 'login-email' || document.activeElement.id === 'login-pass') doLogin();
+  }
+  if (e.key === 'Enter' && document.getElementById('register-page').style.display !== 'none') {
+    if (document.activeElement.id === 'reg-pass2') doRegister();
+  }
+});
+</script>
+</body>
+</html>
